@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ufkun Ötesi – Coğrafi Keşifler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sea:#0f3b57; --sea2:#15557a; --sea3:#1d5a80; --sea-deep:#0a2a40;
+  --parch:#f5ead0; --parch2:#e6d3a6; --ink:#3b2a17; --ink-soft:#6b5536;
+  --gold:#d9a521; --gold2:#ffd45c; --red:#b5452e; --green:#3f7d4a;
+  --land:#e6d2a2; --land-stroke:#9c7f4c; --white:#fffaf0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--sea-deep);color:var(--ink);font-family:"Alegreya Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:18px;line-height:1.45}
+#app{display:flex;flex-direction:column;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1f6a94 0%,#0f3b57 45%,#0a2a40 100%)}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;margin:0 0 .35em;line-height:1.15}
+p{margin:.35em 0 .7em}
+.light{color:var(--parch)}
+.muted{color:var(--ink-soft);font-size:16px}
+small{font-weight:500;opacity:.75}
+
+/* HUD */
+.hud{display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(5,20,32,.6);color:var(--parch);border-bottom:1px solid rgba(245,234,208,.15);position:sticky;top:0;z-index:20;backdrop-filter:blur(6px);flex-wrap:wrap}
+.brand{font-family:Alegreya,Georgia,serif;font-weight:800;font-size:22px;letter-spacing:.3px;cursor:pointer;white-space:nowrap}
+.chap{opacity:.85;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hud .sp{flex:1}
+.pill{background:rgba(245,234,208,.12);border:1px solid rgba(245,234,208,.28);color:var(--parch);border-radius:999px;padding:6px 12px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.pill:hover{background:rgba(245,234,208,.22)}
+
+main#stage{flex:1;padding:20px 16px 48px;display:flex;justify-content:center}
+.wrap{width:100%;max-width:1000px}
+
+.card{background:var(--parch);border-radius:14px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(120,90,40,.25);background-image:radial-gradient(ellipse at 20% 0%,rgba(255,255,255,.55),transparent 60%),radial-gradient(ellipse at 100% 100%,rgba(156,127,76,.18),transparent 55%)}
+.card + .card{margin-top:14px}
+
+.btn{font:inherit;font-weight:800;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;background:var(--parch2);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.22);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.btn.primary{background:var(--sea2);color:var(--white)}
+.btn.gold{background:var(--gold);color:#2b1d05}
+.btn:disabled{opacity:.45;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+
+/* Questions */
+.q{font-size:21px;font-weight:700;font-family:Alegreya,Georgia,serif}
+.qtag{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--white);background:var(--sea2);padding:3px 9px;border-radius:6px;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.opt{text-align:left;font:inherit;padding:12px 14px;border-radius:10px;border:2px solid rgba(107,85,54,.3);background:var(--white);cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--sea2)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--green);background:#e2f0dc}
+.opt.no{border-color:var(--red);background:#f6dfd8}
+.fb{margin-top:12px}
+.fbox{border-left:5px solid var(--green);background:rgba(255,255,255,.65);padding:12px 14px;border-radius:8px}
+.fbox.bad{border-color:var(--red)}
+.fbox .btn{margin-top:10px}
+
+/* Dialog */
+.dlg{display:flex;gap:16px;align-items:flex-start}
+.av{flex:0 0 76px;height:76px;border-radius:50%;background:var(--parch2);display:grid;place-items:center;font-size:42px;box-shadow:inset 0 0 0 3px var(--gold)}
+.dbody{flex:1;min-width:0}
+.who{font-weight:800;color:var(--ink-soft);font-size:14px;text-transform:uppercase;letter-spacing:.07em}
+.line{font-size:21px;line-height:1.5;margin:6px 0 14px;min-height:3em}
+.dctl{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pg{color:var(--ink-soft);font-size:14px}
+
+/* Map */
+.mapwrap{border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.4);background:var(--sea3);margin-bottom:14px;border:2px solid rgba(245,234,208,.25)}
+.mapwrap svg{display:block;width:100%;height:auto;max-height:60vh}
+.land{fill:var(--land);stroke:var(--land-stroke);stroke-linejoin:round}
+.sea-in{fill:var(--sea3);stroke:var(--land-stroke)}
+.seabg{fill:var(--sea3)}
+.grat line{stroke:rgba(255,255,255,.08)}
+.wp{cursor:pointer}
+.wp .dot{fill:var(--gold);stroke:#2b1d05}
+.wp:hover .dot{fill:var(--gold2)}
+.wp.off{pointer-events:none;opacity:.3}
+.lbl,.wp text{fill:#fff;paint-order:stroke;stroke:#0a2a40;font-weight:800;font-family:"Alegreya Sans",sans-serif;stroke-linejoin:round}
+.route{fill:none;stroke:#ffe9a8;stroke-linecap:round}
+.vtop{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+.vtop .sub{font-size:15px;opacity:.8}
+.erz{min-width:200px;color:var(--parch);font-size:15px;font-weight:700}
+.meter{height:12px;background:rgba(0,0,0,.3);border-radius:6px;overflow:hidden;margin-top:4px;border:1px solid rgba(245,234,208,.25)}
+.meter>i{display:block;height:100%;background:var(--green);transition:width .4s,background .4s}
+.big{font-size:20px}
+
+/* Menu & hub */
+.hero{text-align:center;color:var(--parch);padding:20px 0 26px}
+.hero h1{font-size:clamp(44px,9vw,84px);font-weight:800;letter-spacing:.5px;text-shadow:0 4px 20px rgba(0,0,0,.45);margin:0}
+.hero .tag{font-size:20px;opacity:.9}
+.compass{font-size:64px;display:inline-block;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.menu{max-width:520px;margin:0 auto}
+.menu input{width:100%;font:inherit;font-size:20px;padding:12px 14px;border-radius:10px;border:2px solid rgba(107,85,54,.35);background:var(--white);color:var(--ink)}
+.menu .btn{width:100%;margin-top:10px;font-size:19px}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.chcard{text-align:left;font:inherit;cursor:pointer;border:0;color:var(--ink);display:flex;gap:14px;align-items:center;padding:18px}
+.chcard .ic{font-size:40px;flex:0 0 56px;text-align:center}
+.chcard h3{margin:0}
+.chcard .st{font-size:14px;font-weight:800;margin-top:4px}
+.chcard.lock{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}
+.chcard:not(.lock):hover{transform:translateY(-2px)}
+.ok-t{color:var(--green)} .lock-t{color:var(--ink-soft)}
+
+/* Sort / equip / match / order */
+.sortcard{font-size:22px;font-family:Alegreya,Georgia,serif;font-weight:700;background:var(--white);border-radius:12px;padding:22px;text-align:center;border:2px dashed rgba(107,85,54,.35);margin:10px 0}
+.sortcard .em{font-size:56px;display:block}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
+.eq{font:inherit;background:var(--white);border:3px solid rgba(107,85,54,.25);border-radius:12px;padding:14px 10px;cursor:pointer;color:var(--ink);text-align:center}
+.eq .em{font-size:40px;display:block}
+.eq b{display:block;margin-top:4px}
+.eq.sel{border-color:var(--sea2);background:#dfeaf2}
+.eq.ok{border-color:var(--green);background:#e2f0dc}
+.eq.no{border-color:var(--red);background:#f6dfd8}
+.eq .ex{font-size:14px;color:var(--ink-soft);margin-top:6px;display:none}
+.eq.ok .ex,.eq.no .ex{display:block}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.match .col{display:flex;flex-direction:column;gap:10px}
+.mi{font:inherit;text-align:left;padding:12px 14px;border-radius:10px;border:2px solid rgba(107,85,54,.3);background:var(--white);cursor:pointer;color:var(--ink);min-height:62px}
+.mi.sel{border-color:var(--sea2);background:#dfeaf2;box-shadow:0 0 0 3px rgba(21,85,122,.25)}
+.mi.done{border-color:var(--green);background:#e2f0dc;cursor:default}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.pool{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.pool .mi{flex:1 1 220px;min-height:0}
+.tline{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 14px;margin-top:6px;border-bottom:3px solid var(--ink-soft);min-height:96px}
+.tl{flex:0 0 140px;background:var(--white);border-radius:10px;padding:8px 10px;border-top:5px solid var(--gold);font-size:15px;animation:pop .3s}
+.tl b{display:block;font-size:18px;font-family:Alegreya,Georgia,serif}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--parch);margin:-4px 0 10px}
+.legend i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.vlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.vcard{font:inherit;text-align:left;border:0;cursor:pointer;color:var(--ink);padding:16px;border-top:6px solid var(--c)}
+.vcard.lock{opacity:.55;cursor:not-allowed}
+.vcard .yr{font-weight:800;color:var(--ink-soft);font-size:15px}
+
+/* Piri map */
+.piri svg{display:block;width:100%;height:auto;max-height:52vh}
+.fog{fill:#c9b27e;transition:opacity 1.2s}
+.fog.gone{opacity:0}
+
+/* Score / team */
+.score{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tm{flex:1 1 150px;background:rgba(245,234,208,.14);border:2px solid rgba(245,234,208,.3);color:var(--parch);border-radius:12px;padding:10px 14px;text-align:center}
+.tm b{display:block;font-size:30px;font-family:Alegreya,Georgia,serif}
+.tm.on{background:var(--gold);color:#2b1d05;border-color:var(--gold2)}
+.teammode .q{font-size:26px}
+.teammode .opt{font-size:21px;padding:16px}
+
+/* Notebook */
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
+.note{background:var(--white);border-radius:10px;padding:12px 14px;border-left:5px solid var(--gold);font-size:16px}
+.note p{margin:.3em 0 0}
+.note.lock{opacity:.5;border-left-color:#bbb}
+
+/* Modal & toast */
+#modal{position:fixed;inset:0;background:rgba(5,15,25,.7);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:30px 16px;overflow:auto}
+#modal.on{display:flex}
+#modal .card{max-width:900px;width:100%;position:relative}
+.x{position:absolute;right:12px;top:10px;font-size:26px;background:none;border:0;cursor:pointer;color:var(--ink)}
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:60;pointer-events:none;width:min(92vw,460px)}
+.toast{background:var(--sea-deep);color:var(--parch);border:1px solid var(--gold);padding:10px 16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);font-weight:700;animation:pop .3s}
+
+/* Certificate */
+#cert{text-align:center;border:6px double var(--gold);padding:30px 20px}
+#cert h1{font-size:44px}
+#cert .nm{font-size:40px;font-family:Alegreya,Georgia,serif;font-weight:800;color:var(--sea2);border-bottom:2px solid var(--ink-soft);display:inline-block;padding:0 30px;margin:8px 0}
+.stars{font-size:46px;letter-spacing:6px}
+
+@media (max-width:620px){
+  body{font-size:17px}
+  .av{flex-basis:54px;height:54px;font-size:30px}
+  .line{font-size:18px}
+  .q{font-size:19px}
+  .card{padding:16px}
+  .match{grid-template-columns:1fr}
+  .brand{font-size:19px}
+  .chap{display:none}
+}
+@media print{
+  body *{visibility:hidden}
+  #cert,#cert *{visibility:visible}
+  #cert{position:absolute;left:0;top:0;width:100%}
+  .noprint{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <span class="brand" id="brand">🧭 Ufkun Ötesi</span>
+    <span class="chap" id="chap"></span>
+    <span class="sp"></span>
+    <button class="pill" id="goldP" title="Altın">🪙 0</button>
+    <button class="pill" id="noteP" title="Seyir Defteri">📜 Defter 0</button>
+    <button class="pill" id="menuP">☰ Bölümler</button>
+  </header>
+  <main id="stage"></main>
+</div>
+<div id="modal"><div class="card" id="mcard"></div></div>
+<div id="toasts"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   UFKUN ÖTESİ – 7. Sınıf Sosyal Bilgiler, Coğrafi Keşifler
+   Öğrenme çıktısı: SB.7.3.2 (Ortak Mirasımız)
+   ============================================================ */
+
+/* ---------- Harita (eşdikdörtgen izdüşüm) ---------- */
+const W = 1000, H = 500;
+const P = (lon, lat) => [(lon + 180) * W / 360, (90 - lat) * H / 180];
+const LAND = [
+ // Kuzey Amerika
+ [[-168,66],[-162,70],[-140,70],[-125,70],[-95,72],[-80,73],[-65,62],[-60,55],[-56,52],[-66,45],[-70,42],[-76,38],[-76,35],[-81,31],[-80,25],[-82,27],[-84,30],[-90,29],[-94,29.5],[-97,27],[-97,22],[-95,19],[-90,21],[-87,21],[-88,16],[-84,15],[-83,10],[-79,9],[-77.5,8],[-80,7.5],[-83,8.5],[-86,11],[-92,14],[-96,16],[-105,20],[-110,23.5],[-114,30],[-117,32],[-121,35],[-124,40],[-124,46],[-128,51],[-135,57],[-145,60],[-152,59],[-158,57],[-165,54],[-160,59],[-165,62]],
+ // Grönland
+ [[-55,60],[-43,60],[-35,66],[-22,70],[-20,77],[-30,83],[-60,82],[-70,77],[-58,75],[-52,68]],
+ // İzlanda
+ [[-24,65.5],[-22,66.4],[-15,66.5],[-13.5,65],[-18,63.4],[-22,63.8]],
+ // Küba, Hispaniola
+ [[-85,22],[-80,23.2],[-74,20.2],[-78,20]],
+ [[-74.4,19.8],[-69,19.6],[-68.5,18.4],[-74.4,18.2]],
+ // Güney Amerika
+ [[-77,8],[-72,12],[-63,10.5],[-60,8],[-52,5],[-50,0],[-44,-2],[-35,-5],[-35,-9],[-39,-14],[-40,-21],[-45,-23.5],[-48,-26],[-53,-34],[-58,-35],[-57,-38],[-62,-39],[-65,-42],[-65,-46],[-68,-50],[-69,-53],[-72,-54],[-75,-50],[-74,-44],[-73,-37],[-71,-30],[-70,-18],[-76,-14],[-81,-6],[-80,-1],[-77,4]],
+ // Avrasya
+ [[-9,37],[-9,43],[-2,43.5],[-1,46],[-4.5,48],[2,51],[5,53],[8,54],[8,57],[10.5,57.5],[12,55],[14,54],[20,54.5],[22,57],[24,59.5],[30,60],[22,60.5],[21,63],[25,65.5],[22,66],[17,63],[18,60],[16,56],[13,56],[11,59],[6,58],[5,62],[14,67],[20,70],[28,71],[40,67],[44,68],[55,68],[60,70],[70,73],[80,73],[100,77],[115,74],[130,72],[140,72],[160,70],[170,70],[180,68],[178,65],[170,60],[163,58],[160,53],[156,51],[155,57],[160,61],[150,59],[142,59],[136,54],[141,52],[140,48],[135,43],[130,42],[129,36],[126,35],[126,38],[125,40],[121,40],[118,38],[122,37],[120,34],[122,30],[120,26],[117,23],[110,21],[109,19],[106,20],[106,17],[109,12],[105,8.5],[100,13],[100,7],[103,3],[104,1.3],[101,3],[98,8],[98,16],[94,17],[92,22],[88,22],[86,20],[80,15],[80,10],[77,8],[74,14],[72,21],[69,23],[66,25],[61,25],[57,25.5],[56.3,27],[50,30],[48,30],[50,26],[51.5,24],[56,26],[57,24],[59,22.5],[55,17],[52,16],[45,13],[43,13],[39,21],[35,28],[34,28],[32.5,30],[34,31.5],[35,33],[36,36],[32,36.5],[28,36.7],[26.2,39],[26.3,40.1],[26,40.8],[23,40.5],[24,38],[22,36.5],[21,38.5],[19.5,41.5],[19,42],[16,43.5],[13.7,45.5],[12.3,45.3],[13.5,43.5],[16,41.4],[18.5,40],[16.5,38.5],[15.7,38],[16,40],[15,40.3],[12,41.8],[10.5,43],[8.8,44.4],[7,43.7],[3.2,43.2],[3.2,42],[0.5,40.5],[-0.3,39.5],[0,38.7],[-2,36.7],[-5,36],[-6.4,36.8],[-8.9,37]],
+ // Britanya, İrlanda
+ [[-5.5,50],[1.5,51],[1.7,52.7],[0,53.5],[-1.5,55.5],[-2,57.5],[-3,58.6],[-5,58.6],[-6,56.5],[-4.8,54.8],[-3,54],[-4.5,53.3],[-4.3,52],[-5.3,51.7]],
+ [[-6,52],[-6,54.5],[-7.5,55.3],[-10,54],[-10,51.6]],
+ // Afrika
+ [[32.5,30],[31,31.5],[25,31.7],[20,30.5],[19,30.3],[15.5,32],[11,33.3],[10.2,37],[3,36.8],[-2,35.1],[-5.9,35.8],[-9.5,32],[-13,27.5],[-17,21],[-17.3,14.7],[-15,11],[-13,8.5],[-8,4.5],[-3,5],[2,6.3],[6,4.2],[9.5,4],[9.7,2],[9,-1],[12,-5],[13,-9],[12,-16],[15,-27],[18.5,-34.3],[20,-34.8],[26,-34],[31,-29.5],[32.8,-26],[35.5,-24],[35,-20],[40.5,-15],[40,-10],[39.3,-6],[40.5,-2.5],[43,0.5],[48,5],[51.2,11.8],[44,10.5],[43.3,12],[42,15],[39,19],[37,22],[35.5,24],[34,27.5],[32.6,29.8]],
+ // Madagaskar, Sri Lanka
+ [[49.3,-12],[50.5,-15.5],[47.2,-25],[44,-25],[43.3,-22],[44.4,-16],[47,-13.5]],
+ [[79.8,9.8],[81.9,7.2],[81.4,6.2],[80,6.3]],
+ // Japonya
+ [[130,31.5],[132,34],[135,34],[140,35.5],[142,40],[141.5,45],[144,43],[141,41.5],[140.5,38],[137,37],[133,35.5],[130,33.5]],
+ // Güneydoğu Asya adaları
+ [[95.5,5.5],[98,4],[104,-1.5],[106,-6],[103,-5],[100,-1],[96,3]],
+ [[109,1.5],[111,-3],[116,-4],[119,1],[117,6.5],[115,5]],
+ [[105.5,-6.5],[114.5,-7.8],[114,-8.7],[106,-7.5]],
+ [[119,-5.5],[120.5,-5.6],[121,0.5],[125,1.5],[120.5,0.2],[119,-1]],
+ [[127.3,1.8],[128.5,1.5],[128,0],[127.5,-0.6],[127.2,0.5]],
+ [[131,-1],[138,-1.5],[147,-6],[150.5,-10.5],[143,-9],[138,-8.3],[133,-4]],
+ [[120,18.5],[122,18.5],[124,13],[126,7],[125.5,6],[122,7],[123.5,10.5],[121.5,13.5],[120,15]],
+ // Avustralya, Yeni Zelanda
+ [[114,-22],[114,-26],[115,-34],[118,-35],[123.5,-34],[129,-31.5],[132,-32],[135.5,-35],[138,-34.5],[140,-38],[146,-39],[150,-37.5],[153,-31],[153,-25],[150,-22],[146,-19],[145,-15],[143.5,-11],[141.7,-12.5],[141,-17],[136,-15],[136.7,-12],[132,-11.5],[129,-15],[126,-14],[122,-17.5],[119,-20]],
+ [[172.7,-34.5],[178.5,-37.7],[175,-41.5],[172,-41],[174,-39]],
+ [[172.5,-40.5],[174,-41.5],[171,-45],[167,-46.5],[166.5,-45]]
+];
+const SEAS = [
+ [[-95,60],[-82,57],[-78,52],[-80,62],[-88,64],[-94,62]],                                   // Hudson Körfezi
+ [[28,41.2],[28,43.5],[29.6,45],[33,45.3],[33.5,44.5],[36,45],[39,47],[38,44.5],[41.5,41.5],[36,41.8],[33,42],[29,41.2]], // Karadeniz
+ [[47,45],[50,46.5],[53,46.5],[53,42],[54,37.5],[50,37],[49,40],[47.5,42.5]]                 // Hazar
+];
+const OTTOMAN_1485 = [[19,42],[22,44.5],[28,45],[29.6,45],[28,43.5],[28,42],[29,41.2],[33,42],[36,41.8],[41.5,41.5],[40,39],[38,37],[36,36.5],[32,36.5],[28,36.7],[26.2,39],[26.3,40.1],[23,40.5],[21,40],[19.5,41.5]];
+
+const f1 = n => n.toFixed(1);
+function polyPath(pts, off = 0) {
+  return 'M' + pts.map(([lo, la]) => { const [x, y] = P(lo + off, la); return f1(x) + ' ' + f1(y); }).join('L') + 'Z';
+}
+function linePath(pts) { return 'M' + pts.map(([lo, la]) => P(lo, la).map(f1).join(' ')).join('L'); }
+function landSVG(offs) {
+  let s = '';
+  for (const o of offs) {
+    for (const p of LAND) s += `<path d="${polyPath(p, o)}" class="land"/>`;
+    for (const p of SEAS) s += `<path d="${polyPath(p, o)}" class="sea-in"/>`;
+  }
+  return s;
+}
+function fitBox(pts, asp = 1.75, pad = .14) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  pts.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  let w = Math.max(x1 - x0, 80), h = Math.max(y1 - y0, 50);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  w *= 1 + pad * 2; h *= 1 + pad * 2;
+  if (w / h < asp) w = h * asp; else h = w / asp;
+  return { x: cx - w / 2, y: cy - h / 2, w, h };
+}
+function mapSVG(b, offs, extra, cls = '') {
+  const k = b.w / 900;
+  let g = '';
+  for (let lo = -540; lo <= 540; lo += 30) { const x = P(lo, 0)[0]; g += `<line x1="${f1(x)}" y1="-200" x2="${f1(x)}" y2="${H + 200}"/>`; }
+  for (let la = -60; la <= 60; la += 30) { const y = P(0, la)[1]; g += `<line x1="${-2 * W}" y1="${f1(y)}" x2="${3 * W}" y2="${f1(y)}"/>`; }
+  const eq = P(0, 0)[1];
+  return `<svg viewBox="${f1(b.x)} ${f1(b.y)} ${f1(b.w)} ${f1(b.h)}" class="${cls}" style="max-width:calc(60vh * ${(b.w / b.h).toFixed(3)});margin:0 auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Harita">
+    <rect class="seabg" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>
+    <g class="grat" style="stroke-width:${k}">${g}</g>
+    <line x1="${-2 * W}" y1="${eq}" x2="${3 * W}" y2="${eq}" stroke="rgba(255,233,168,.25)" stroke-width="${1.2 * k}" stroke-dasharray="${6 * k} ${6 * k}"/>
+    <g style="stroke-width:${0.8 * k}">${landSVG(offs)}</g>${extra}</svg>`;
+}
+function label(lon, lat, t, k, opt = {}) {
+  const [x, y] = P(lon, lat);
+  const fs = (opt.fs || 13) * k;
+  return `<text class="lbl" x="${f1(x + (opt.dx || 0) * k)}" y="${f1(y + (opt.dy || 0) * k)}" font-size="${fs}" stroke-width="${3 * k}" text-anchor="${opt.anchor || 'middle'}" ${opt.fill ? `style="fill:${opt.fill}"` : ''}>${t}</text>`;
+}
+function dot(lon, lat, k, r = 4, fill = '#ffe9a8') { const [x, y] = P(lon, lat); return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r * k}" fill="${fill}" stroke="#0a2a40" stroke-width="${k}"/>`; }
+// Boylam sarması: dünya haritasında rotayı çizerken 180°'de kır
+function wrappedRoute(pts) {
+  const segs = []; let cur = [];
+  let prev = null;
+  pts.forEach(([lo, la]) => {
+    const w = ((lo + 540) % 360) - 180;
+    if (prev !== null && Math.abs(w - prev) > 180) { segs.push(cur); cur = []; }
+    cur.push([w, la]); prev = w;
+  });
+  segs.push(cur);
+  return segs.filter(s => s.length > 1).map(linePath).join(' ');
+}
+
+/* ---------- Yardımcılar ---------- */
+const $ = s => document.querySelector(s);
+const stage = () => $('#stage');
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const KEY = 'ufkun-otesi-v1';
+const fresh = () => ({ name: '', gold: 0, notes: [], tl: [], done: {} });
+let S = fresh();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.done) S = Object.assign(fresh(), d); } catch (e) {} }
+function hud() {
+  $('#goldP').textContent = '🪙 ' + S.gold;
+  $('#noteP').textContent = '📜 Defter ' + S.notes.length + '/' + Object.keys(NOTES).length;
+}
+function setChap(t) { $('#chap').textContent = t || ''; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function addGold(n) { S.gold += n; save(); hud(); }
+function addNote(id) {
+  if (!id) return;
+  [].concat(id).forEach(i => {
+    if (!NOTES[i] || S.notes.includes(i)) return;
+    S.notes.push(i); save(); hud(); toast('📜 Defterine eklendi: ' + NOTES[i][0]);
+  });
+}
+function addTL(y, t) { if (!S.tl.some(x => x.t === t)) { S.tl.push({ y, t }); save(); } }
+function markDone(id) { S.done[id] = true; save(); }
+function toast(m) {
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = m;
+  $('#toasts').appendChild(d); setTimeout(() => d.remove(), 2800);
+}
+function openModal(html) { $('#mcard').innerHTML = '<button class="x" aria-label="Kapat">×</button>' + html; $('#modal').classList.add('on'); $('#mcard .x').onclick = closeModal; }
+function closeModal() { $('#modal').classList.remove('on'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+const nm = s => s.replace(/\{ad\}/g, S.name || 'Kaptan');
+
+/* Diyalog: lines = ["metin", {t:"metin", n:"notId"}] */
+function dialog(pn, who, av, lines, done) {
+  let i = 0;
+  const r = () => {
+    const L = lines[i], t = typeof L === 'string' ? L : L.t;
+    if (L.n) addNote(L.n);
+    pn.innerHTML = `<div class="dlg"><div class="av">${av}</div><div class="dbody"><div class="who">${who}</div>
+      <div class="line">${nm(t)}</div><div class="dctl"><span class="pg">${i + 1} / ${lines.length}</span>
+      <button class="btn primary nx">${i < lines.length - 1 ? 'Devam ›' : 'Tamam ✓'}</button></div></div></div>`;
+    pn.querySelector('.nx').onclick = () => { i++; i < lines.length ? r() : done && done(); };
+  };
+  r();
+}
+/* Soru: q = {q, o:[doğru, ...yanlışlar], e, n, tag} — ilk seçenek doğrudur */
+function ask(pn, q, done, opt = {}) {
+  const opts = shuffle(q.o.map((t, i) => ({ t, ok: i === 0 })));
+  pn.innerHTML = `${q.tag || opt.tag ? `<span class="qtag">${q.tag || opt.tag}</span>` : ''}<div class="q">${nm(q.q)}</div>
+    <div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}">${o.t}</button>`).join('')}</div><div class="fb"></div>`;
+  pn.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const o = opts[+b.dataset.i];
+    pn.querySelectorAll('.opt').forEach((x, j) => { x.disabled = true; if (opts[j].ok) x.classList.add('ok'); });
+    if (!o.ok) b.classList.add('no');
+    if (!opt.silent) { if (o.ok) addGold(10); addNote(q.n); }
+    pn.querySelector('.fb').innerHTML = `<div class="fbox ${o.ok ? '' : 'bad'}"><b>${o.ok ? '✓ Doğru!' + (opt.silent ? '' : ' +10 🪙') : '✗ Yanlış.'}</b> ${q.e || ''}<br><button class="btn primary">Devam ›</button></div>`;
+    pn.querySelector('.fb .btn').onclick = () => done(o.ok);
+    if (opt.onAnswer) opt.onAnswer(o.ok);
+  });
+}
+
+/* ============================================================
+   İÇERİK
+   ============================================================ */
+const NOTES = {
+  baharat: ["Baharat neden değerliydi?", "Karabiber, tarçın, karanfil gibi baharatlar Hindistan ve Doğu Asya'dan gelirdi. Yemeklerde ve etin saklanmasında kullanılır, Avrupa'da çok pahalıya satılırdı."],
+  yollar: ["İpek Yolu ve Baharat Yolu", "Doğu'nun ürünleri Avrupa'ya bu iki yolla ulaşırdı. Yolların Orta Doğu'daki kısmı Türk-İslam devletlerinin (Osmanlı ve Memlükler) elindeydi. Akdeniz ticaretini ise Venedik ve Cenova yürütüyordu; mallar Avrupa'ya çok pahalıya ulaşıyordu."],
+  tanim: ["Coğrafi Keşifler nedir?", "15. ve 16. yüzyıllarda Avrupalı denizcilerin yeni deniz yolları ve yeni kıtalar bulmasına Coğrafi Keşifler denir."],
+  nedenler: ["Keşiflerin nedenleri", "Doğu'ya giden yeni ve güvenli bir ticaret yolu bulma isteği, altın-gümüş ve baharat elde etme isteği, Hristiyanlığı yayma düşüncesi, merak ve macera, coğrafya bilgisinin artması."],
+  araclar: ["Denizcilikteki gelişmeler", "Pusula (Çin'de bulundu; Türkler ve Araplar aracılığıyla Avrupa'ya geçti), usturlap, portolan haritaları ve okyanusa dayanıklı karavela-kalyon gemileri uzun yolculukları mümkün kıldı. Matbaa da coğrafya bilgisinin hızla yayılmasını sağladı."],
+  atlas: ["Neden Portekiz ve İspanya?", "Atlas Okyanusu kıyısında olmaları, Akdeniz ticaretinden pay alamamaları ve krallarının seferleri desteklemesi bu iki ülkeyi keşiflerin öncüsü yaptı."],
+  dias: ["Bartolomeu Dias (1488)", "Portekizli denizci, Afrika'nın güney ucuna ulaştı. Buraya 'Fırtınalar Burnu' dedi; Portekiz Kralı adını 'Ümit Burnu' olarak değiştirdi. Hindistan'a deniz yoluyla gitme umudu doğdu."],
+  kolomb: ["Kristof Kolomb (1492)", "İspanya'nın desteğiyle batıya giderek Hindistan'a ulaşmak istedi. 12 Ekim 1492'de Bahama Adaları'na vardı. Hindistan'a ulaştığını sandığı için bölgeye 'Batı Hint Adaları', yerlilere 'Kızılderili' (İndian) denildi."],
+  amerigo: ["Amerika adı nereden geliyor?", "İtalyan denizci Amerigo Vespucci, ulaşılan yerin Asya değil yeni bir kıta olduğunu ileri sürdü. Kıtaya onun adı verildi."],
+  tordesillas: ["Tordesillas Antlaşması (1494)", "İspanya ile Portekiz, keşfedilecek toprakları Atlas Okyanusu'nda çizilen bir hatla aralarında paylaştı. Brezilya'da bugün Portekizce konuşulmasının kökeni budur."],
+  gama: ["Vasco da Gama (1498)", "Ümit Burnu'nu dolaşarak Hindistan'ın Kalikut (Kalküta) limanına ulaştı. Böylece Avrupa'dan Hindistan'a, Osmanlı ve Memlük topraklarına uğramadan giden deniz yolu açıldı."],
+  iskorbut: ["İskorbüt hastalığı", "Uzun deniz yolculuklarında C vitamini eksikliğinden görülen hastalık. Taze meyve-sebze bulunamadığı için pek çok denizci hayatını kaybetti."],
+  macellan: ["Macellan ve Elcano (1519–1522)", "Macellan İspanya adına batıya açıldı, Güney Amerika'nın ucundaki boğazı geçti ve okyanusa 'Pasifik' (sakin) adını verdi. Filipinler'de öldü; Elcano yolculuğu tamamladı. İlk dünya turu, Dünya'nın yuvarlak olduğunu kesin olarak kanıtladı."],
+  aztek: ["Aztek ve İnka medeniyetleri", "Orta Amerika'da Aztekler, Güney Amerika'da İnkalar büyük şehirler kurmuştu. İspanyol Hernán Cortés Aztekleri (1519–1521), Francisco Pizarro İnkaları (1532) yıktı. Altın ve gümüş Avrupa'ya taşındı."],
+  yerli: ["Yerli halkların yaşadıkları", "Savaşlar, zorla çalıştırma ve Avrupa'dan gelen çiçek gibi hastalıklar yüzünden yerli nüfusu büyük ölçüde azaldı. Ardından Afrika'dan Amerika'ya köle ticareti başladı."],
+  degisim: ["Ürün değişimi", "Amerika'dan Avrupa'ya patates, domates, mısır, kakao, tütün, hindi gibi ürünler geldi. Avrupa'dan Amerika'ya at, sığır, buğday ve ne yazık ki salgın hastalıklar gitti."],
+  sonuclar: ["Keşiflerin sonuçları", "Yeni kıtalar tanındı, sömürgecilik başladı, Avrupa'ya altın-gümüş aktı, ticaret yolları değişti, burjuva (zengin tüccar) sınıfı güçlendi, Hristiyanlık yeni yerlere yayıldı."],
+  akdeniz: ["Akdeniz önemini kaybetti", "Ticaret Atlas Okyanusu'na kaydı. Lizbon, Sevilla, Amsterdam ve Londra gibi okyanus limanları zenginleşirken Venedik, Cenova ve diğer Akdeniz limanları eski önemini yitirdi."],
+  ronesans: ["Keşifler, Rönesans ve Reform", "Zenginleşen burjuva sanatçıları ve bilim insanlarını destekledi; yeni bilgiler kilisenin görüşlerini sorgulatmaya başladı. Bu durum Rönesans ve Reform hareketlerine zemin hazırladı."],
+  osmanli_neden: ["Osmanlı neden keşiflere katılmadı?", "Ticaret yolları zaten Osmanlı'nın elindeydi; yeni yol aramaya ihtiyacı yoktu. Ayrıca Osmanlı'nın okyanusa açılan bir kıyısı bulunmuyordu."],
+  osmanli_ekonomi: ["Keşiflerin Osmanlı'ya etkisi", "İpek ve Baharat yolları önemini kaybetti, Osmanlı'nın gümrük ve ticaret gelirleri azaldı. Amerika'dan Avrupa'ya akan gümüş Osmanlı'ya da ulaştı; fiyatlar arttı ve akçe değer kaybetti."],
+  pirireis: ["Piri Reis ve haritası (1513)", "Osmanlı denizcisi Piri Reis, 1513'te Amerika'yı da gösteren ünlü dünya haritasını çizdi; Kolomb'un bugün kayıp olan haritasından da yararlandı. Harita 1929'da Topkapı Sarayı'nda bulundu. Akdeniz'i anlatan 'Kitâb-ı Bahriye' adlı denizcilik kitabını da yazdı."],
+  seydi: ["Seydi Ali Reis", "Hint Deniz Seferlerine katılan Osmanlı denizcisi. Hindistan'dan karadan geri dönüşünü 'Mir'âtü'l-Memâlik' (Ülkelerin Aynası) adlı eserinde anlattı."],
+  hint: ["Hint Deniz Seferleri", "Osmanlı, Portekiz'in Hint Okyanusu'ndaki baskısını kırmak ve baharat ticaretini korumak için seferler düzenledi (ör. 1538 Hadım Süleyman Paşa'nın Diu Seferi). Kızıldeniz ve Basra Körfezi korundu ama Portekizliler bölgeden tamamen çıkarılamadı."],
+  kanal: ["Sokullu'nun kanal projeleri", "Sadrazam Sokullu Mehmet Paşa, Akdeniz'i Kızıldeniz'e bağlayacak bir Süveyş Kanalı ve Don ile Volga nehirlerini birleştirecek bir kanal planladı. Projeler gerçekleştirilemedi; Süveyş Kanalı ancak 1869'da açıldı."]
+};
+
+const REASONS = [
+  { t: "Doğu'ya ulaşan yeni ve güvenli bir ticaret yolu bulmak", c: 0, e: "Ticaret yolları Türk-İslam devletlerinin elindeydi; Avrupalılar aracısız bir yol istiyordu." },
+  { t: "Altın, gümüş ve baharat elde etmek", c: 0, e: "Zenginlik isteği keşiflerin en güçlü nedenlerinden biriydi." },
+  { t: "Hristiyanlığı yeni yerlere yaymak", c: 0, e: "Kâşiflerin yanında din adamları da yola çıkıyordu." },
+  { t: "Merak, macera ve şöhret isteği", c: 0, e: "Bilinmeyen yerleri görme isteği de denizcileri yola çıkardı." },
+  { t: "Coğrafya bilgisinin artması ve Dünya'nın yuvarlak olduğu fikrinin yayılması", c: 0, e: "Batıya giderek Doğu'ya ulaşma fikri bu bilgiye dayanıyordu." },
+  { t: "Buharlı gemilerle hızlı yolculuk yapabilmek", c: 1, e: "Buharlı gemiler 19. yüzyılda ortaya çıktı. Keşif gemileri yelkenliydi." },
+  { t: "Osmanlı Devleti'nin bu seferlere ortak olması", c: 1, e: "Osmanlı keşiflere katılmadı; ticaret yolları zaten onun elindeydi." },
+  { t: "Akdeniz ticaretinin tamamen Portekiz'in elinde olması", c: 1, e: "Tam tersi! Akdeniz ticareti Venedik, Cenova ve Türklerin elindeydi; Portekiz bu yüzden yeni yol aradı." }
+];
+const EQUIP = [
+  { em: "🧭", t: "Pusula", ok: true, e: "Yönü gösterir. Çin'de bulundu, Türkler ve Araplar aracılığıyla Avrupa'ya geçti." },
+  { em: "🌟", t: "Usturlap", ok: true, e: "Yıldızların yüksekliğini ölçerek geminin kuzey-güney konumunu (enlemi) bulmaya yarar. Müslüman bilginler geliştirdi." },
+  { em: "⛵", t: "Karavela gemisi", ok: true, e: "Hafif, hızlı, okyanus rüzgârlarına uygun yelkenli gemi." },
+  { em: "🗺️", t: "Portolan haritası", ok: true, e: "Kıyıları ve limanları gösteren denizci haritası." },
+  { em: "🚂", t: "Buhar makinesi", ok: false, e: "18. yüzyılda geliştirildi; keşiflerden yaklaşık 250 yıl sonra." },
+  { em: "🔭", t: "Teleskop", ok: false, e: "1608'de icat edildi; ilk büyük keşiflerden sonra." },
+  { em: "⏱️", t: "Deniz kronometresi", ok: false, e: "Boylamı bulmaya yarayan hassas saat ancak 1760'larda geliştirildi." },
+  { em: "💡", t: "Elektrikli fener", ok: false, e: "Elektrik lambası 19. yüzyılın sonunda icat edildi." }
+];
+
+const LIZBON = { n: "Lizbon", lon: -9.1, lat: 38.7 };
+const KANARYA = { n: "Kanarya Adaları", lon: -15.5, lat: 28.2 };
+const UMIT = { n: "Ümit Burnu", lon: 18.5, lat: -34.4 };
+const VOY = [
+ {
+  id: "dias", c: "#ffb347", title: "Bartolomeu Dias", year: "1487–1488", sponsor: "Portekiz Krallığı adına", who: "Portekiz Kralı II. João", av: "👑",
+  intro: [
+    "Kaptan {ad}! Venedikli ve Cenovalı tüccarlar Doğu'nun mallarını bize çok pahalıya satıyor.",
+    { t: "Atlas Okyanusu kıyısındayız. Afrika'nın güney ucunu bulursan Hindistan'a deniz yoluyla gidebiliriz!", n: "atlas" },
+    "Bartolomeu Dias'ın gemisine sen kaptanlık edeceksin. Afrika kıyısını izle ve güneye in. Yanlış rota erzağını tüketir, dikkatli ol!"
+  ],
+  start: LIZBON,
+  steps: [
+    { to: KANARYA, hint: "Afrika kıyısını izleyerek güneybatıya in.",
+      wrong: [{ n: "İngiltere", lon: -2, lat: 52, why: "Kuzeye gidersen Afrika'dan uzaklaşırsın. Hedef güney!" },
+              { n: "Cenova (Akdeniz)", lon: 8.9, lat: 44.2, why: "Akdeniz yolu Venedik-Cenova'nın, doğusu Türklerin elinde. Portekiz yeni bir yol arıyor!" }] },
+    { to: { n: "Yeşil Burun", lon: -17.4, lat: 14.7 }, hint: "Batı Afrika'nın en batıdaki burnuna doğru ilerle.",
+      wrong: [{ n: "Azor Adaları", lon: -28, lat: 38.5, why: "Azorlar kuzeybatıda kalıyor. Güneye, Afrika kıyısı boyunca ilerlemelisin." },
+              { n: "Sahra Çölü", lon: 2, lat: 23, why: "Gemiyle çöle gidilmez! Kıyıyı takip et." }],
+      ev: { tag: "Gece seyri", q: "Bulutlu bir gece; yıldızlar görünmüyor. Yönünü bulmak için hangi aracı kullanırsın?", o: ["Pusula", "Teleskop", "Deniz kronometresi", "Buhar makinesi"], e: "Pusula Çin'de bulundu; Türkler ve Araplar aracılığıyla Avrupa'ya geçti. Diğerleri keşiflerden sonra icat edildi.", n: "araclar" } },
+    { to: { n: "Gine Körfezi", lon: -1.2, lat: 4.5 }, hint: "Kıyı doğuya kıvrılıyor. Altın ticaretinin yapıldığı körfeze ilerle.",
+      wrong: [{ n: "Açık okyanus", lon: -32, lat: 2, why: "Açık denizde kaybolabilirsin! Dias'ın görevi Afrika kıyısını izlemek." },
+              { n: "Kızıldeniz", lon: 38, lat: 20, why: "Kızıldeniz'e Afrika'yı dolaşmadan gemiyle ulaşamazsın!" }] },
+    { to: { n: "Kongo Irmağı ağzı", lon: 12.2, lat: -6 }, hint: "Ekvator'u geç ve güneye inmeye devam et.",
+      wrong: [{ n: "Madagaskar", lon: 46.5, lat: -19, why: "Madagaskar Afrika'nın doğusunda. Önce Afrika'nın ucunu dönmelisin." },
+              { n: "Kanarya Adaları", lon: -15.5, lat: 28.2, why: "Geri kuzeye dönüyorsun! Hedef güney." }] },
+    { to: UMIT, hint: "Kıtanın en güney ucunu ara!",
+      arrive: "Fırtınalar gemiyi açığa savurdu. Günler sonra kara göründüğünde kıyının doğuya döndüğünü fark ettiniz: Afrika'nın ucunu geçmiştiniz!",
+      wrong: [{ n: "Buzlu sular", lon: 8, lat: -55, why: "Çok güneye indin; buzlu ve soğuk sular! Kıyıya yakın kal." },
+              { n: "Güney Atlantik", lon: -18, lat: -28, why: "Kıyıdan çok uzaklaştın. Afrika kıyısını izle." }],
+      ev: { tag: "Fırtına!", q: "Dias, Afrika'nın güney ucuna yaşadığı fırtınalar yüzünden hangi adı verdi?", o: ["Fırtınalar Burnu", "Yeşil Burun", "Altın Kıyısı", "Umut Adası"], e: "Dias buraya 'Fırtınalar Burnu' dedi. Kral II. João ise Hindistan yolunun umudu olduğu için adını 'Ümit Burnu' yaptı.", n: "dias" } }
+  ],
+  outro: [
+    "Tayfa yorgun, erzak azalmıştı. Dias Hindistan'a gidemeden geri dönmek zorunda kaldı.",
+    "Ama artık biliyoruz: Afrika'nın etrafından dolaşılabilir! Hindistan yolunun kapısı aralandı."
+  ],
+  tl: ["1488", "Dias Ümit Burnu'na ulaştı"]
+ },
+ {
+  id: "kolomb", c: "#ff6b6b", title: "Kristof Kolomb", year: "1492", sponsor: "İspanya Krallığı adına", who: "İspanya Kraliçesi Isabella", av: "👸",
+  intro: [
+    "Kaptan {ad}, Cenovalı denizci Kristof Kolomb, Dünya'nın yuvarlak olduğuna inanıyor.",
+    "Batıya doğru giderek Hindistan'a ulaşabileceğini söylüyor. Portekiz Afrika yolunu tutarken İspanya bu seferi destekleyecek!",
+    "Üç gemin hazır: Santa Maria, Pinta ve Niña. 3 Ağustos 1492'de Palos Limanı'ndan yola çıkıyorsun."
+  ],
+  start: { n: "Palos", lon: -6.9, lat: 37.2 },
+  steps: [
+    { to: KANARYA, hint: "Önce gemileri onarmak ve erzak almak için güneybatıdaki adalara uğra.",
+      wrong: [{ n: "İrlanda", lon: -8, lat: 53.3, why: "Kuzey soğuk ve rüzgârlar elverişsiz. Önce güneybatıdaki adalara uğra." },
+              { n: "Gine Körfezi", lon: -2, lat: 4.5, why: "Bu Portekiz'in Afrika rotası. Kolomb'un planı batıya gitmek!" }] },
+    { to: { n: "Okyanusun ortası", lon: -42, lat: 26 }, hint: "Rüzgârı arkana al ve dosdoğru batıya açıl!",
+      wrong: [{ n: "Yeşil Burun", lon: -17.4, lat: 14.7, why: "Güneye inersen Portekiz rotasına girersin. Batıya!" },
+              { n: "İzlanda", lon: -19, lat: 64.5, why: "Çok kuzeye saptın; buzlu sular seni bekler." }],
+      ev: { tag: "İsyan tehlikesi", q: "Haftalardır kara görünmüyor, tayfa isyan etmek üzere! Kolomb'un hesabındaki en büyük yanlış neydi?", o: ["Dünya'yı olduğundan çok küçük hesaplamıştı", "Dünya'nın düz olduğuna inanıyordu", "Pusula kullanmayı bilmiyordu", "Doğuya doğru gidiyordu"], e: "Kolomb Dünya'nın yuvarlak olduğunu biliyordu ama çevresini çok küçük hesapladı. Asya'nın yakında olduğunu sandı; arada bir kıta olduğundan habersizdi." } },
+    { to: { n: "San Salvador", lon: -74.5, lat: 24.1 }, hint: "Aynı enlemde batıya devam et. Kuşlar karanın yakın olduğunu gösteriyor!",
+      arrive: "12 Ekim 1492: Kara göründü! Kolomb Bahama Adaları'ndan birine ayak bastı ve adına San Salvador dedi.",
+      wrong: [{ n: "Newfoundland", lon: -56, lat: 49, why: "Çok kuzeye saptın. Kolomb aynı enlemde batıya ilerledi." },
+              { n: "Brezilya kıyısı", lon: -36, lat: -6, why: "Çok güneye saptın. Kolomb aynı enlemde batıya ilerledi." }],
+      ev: { tag: "Kara!", q: "Kolomb nereye ulaştığını sanıyordu?", o: ["Hindistan'a (Asya'ya)", "Afrika'ya", "Yeni bir kıtaya", "Avustralya'ya"], e: "Kolomb ölene kadar Asya'ya ulaştığını sandı. Bu yüzden bölgeye 'Batı Hint Adaları', yerlilere 'Kızılderili' denildi.", n: "kolomb" } },
+    { to: { n: "Küba", lon: -79, lat: 21.8 }, hint: "Güneybatıdaki büyük adayı keşfet.",
+      wrong: [{ n: "Yucatán (Meksika)", lon: -89, lat: 20.5, why: "Kolomb ilk yolculuğunda bu kıyılara ulaşmadı." },
+              { n: "Okyanusa geri", lon: -50, lat: 25, why: "Geri dönmek için henüz erken!" }] },
+    { to: { n: "Hispaniola", lon: -71.5, lat: 19.2 }, hint: "Doğudaki adaya geç; burada bir yerleşim kurulacak.",
+      arrive: "Hispaniola'da (bugünkü Haiti ve Dominik Cumhuriyeti) Amerika'daki ilk İspanyol yerleşimi kuruldu. Kolomb İspanya'ya döndü ve kahraman gibi karşılandı.",
+      wrong: [{ n: "Jamaika", lon: -77.3, lat: 18.1, why: "Kolomb Jamaika'ya ikinci yolculuğunda (1494) ulaştı." },
+              { n: "Panama", lon: -80, lat: 8.8, why: "Kolomb Panama kıyılarına dördüncü yolculuğunda ulaştı." }] }
+  ],
+  final: [
+    { tag: "Kıtanın adı", q: "Kolomb'un ulaştığı kıtaya neden 'Amerika' adı verildi?", o: ["Amerigo Vespucci burasının yeni bir kıta olduğunu ileri sürdüğü için", "Kolomb'un gemisinin adı olduğu için", "Yerlilerin dilinde 'altın ülke' anlamına geldiği için", "İspanya Kralı'nın adı olduğu için"], e: "Amerigo Vespucci, ulaşılan yerin Asya değil yeni bir kıta olduğunu söyledi; kıtaya onun adı verildi.", n: "amerigo" },
+    { tag: "Paylaşım", q: "İspanya ile Portekiz, keşfedilecek yeni toprakları 1494'te hangi antlaşmayla paylaştı?", o: ["Tordesillas Antlaşması", "Vestfalya Antlaşması", "Karlofça Antlaşması", "Paris Antlaşması"], e: "Atlas Okyanusu'nda bir hat çizildi: batısı İspanya'nın, doğusu Portekiz'in oldu. Brezilya'da bugün Portekizce konuşulması bu yüzdendir.", n: "tordesillas" }
+  ],
+  outro: [
+    "Kolomb Amerika'ya dört kez gitti; ama 1506'da öldüğünde bile Asya'ya ulaştığına inanıyordu.",
+    "Avrupa artık yeni bir kıtanın varlığından haberdardı. Her şey değişmek üzereydi!"
+  ],
+  tl: ["1492", "Kolomb Amerika'ya ulaştı"]
+ },
+ {
+  id: "gama", c: "#7bd389", title: "Vasco da Gama", year: "1497–1498", sponsor: "Portekiz Krallığı adına", who: "Portekiz Kralı I. Manuel", av: "👑",
+  intro: [
+    "Kaptan {ad}! Dias Afrika'nın ucunu buldu, İspanya ise batıda yeni topraklara ulaştı. Sıra bizde!",
+    "Ümit Burnu'nu dolaş ve Hindistan'a ulaş. Baharatı kaynağından alırsak aracılara gerek kalmaz!",
+    "Vasco da Gama'nın dört gemisi Temmuz 1497'de Lizbon'dan yola çıkıyor."
+  ],
+  start: LIZBON,
+  steps: [
+    { to: { n: "Yeşil Burun Adaları", lon: -23.5, lat: 15.1 }, hint: "Güneye, Yeşil Burun Adaları'na in.",
+      wrong: [{ n: "İskenderiye", lon: 29.9, lat: 31.2, why: "Mısır yolu Türk-İslam devletlerinin denetiminde. Amaç bu yolu atlamak!" },
+              { n: "Karayipler", lon: -70, lat: 20, why: "Bu Kolomb'un rotası. Portekiz Afrika'yı dolaşıyor." }] },
+    { to: { n: "Güney Atlantik", lon: -25, lat: -22 }, hint: "Kıyıdaki ters rüzgârlardan kaçmak için açık denizde büyük bir yay çiz.",
+      wrong: [{ n: "Gine Körfezi", lon: 2, lat: 4, why: "Kıyıya yakın gidersen ters rüzgâr ve akıntılarla haftalarca oyalanırsın." },
+              { n: "Amazon ağzı", lon: -48, lat: -1, why: "Çok batıya saptın; Güney Amerika kıyılarına çarpacaksın." }],
+      ev: { tag: "Hastalık", q: "Aylardır denizdesiniz. Tayfaların dişetleri kanıyor, çok halsizler. Bu hastalığın adı ve nedeni nedir?", o: ["İskorbüt – C vitamini eksikliği", "Veba – farelerden bulaşma", "Sıtma – sivrisinek sokması", "Grip – soğuk hava"], e: "Taze meyve ve sebze olmadığı için İskorbüt görülürdü. Vasco da Gama'nın tayfasının önemli bir kısmı bu hastalıktan öldü.", n: "iskorbut" } },
+    { to: UMIT, hint: "Doğuya dön ve Afrika'nın güney ucunu dolaş.",
+      wrong: [{ n: "Buzlu sular", lon: 10, lat: -56, why: "Çok güneye indin! Kıtanın ucuna yönel." },
+              { n: "Kongo Irmağı ağzı", lon: 12.2, lat: -6, why: "Kuzeye, geriye gidiyorsun." }] },
+    { to: { n: "Mozambik", lon: 40.7, lat: -15 }, hint: "Afrika'nın doğu kıyısı boyunca kuzeye çık.",
+      wrong: [{ n: "Avustralya", lon: 115, lat: -30, why: "Avustralya'ya Avrupalılar ancak 1600'lerde ulaştı. Doğu Afrika kıyısını izle." },
+              { n: "Cidde (Kızıldeniz)", lon: 39.2, lat: 21.5, why: "Kızıldeniz Müslüman devletlerin denetiminde. Portekiz bu bölgeyi atlamak istiyor." }] },
+    { to: { n: "Malindi", lon: 40.1, lat: -3.2 }, hint: "Kuzeyde dost bir liman var: orada okyanusu bilen bir kılavuz bulabilirsin.",
+      arrive: "Malindi Sultanı dostça davrandı ve Portekizlilere Hint Okyanusu'nu ve muson rüzgârlarını bilen deneyimli bir kılavuz verdi.",
+      wrong: [{ n: "Sri Lanka", lon: 80.7, lat: 7.5, why: "Kılavuz olmadan okyanusu geçmek tehlikeli. Önce Malindi'ye uğra." },
+              { n: "Basra Körfezi", lon: 50, lat: 28, why: "Çok kuzeye saptın; bu bölge de Müslüman tüccarların denetiminde." }] },
+    { to: { n: "Kalikut", lon: 75.8, lat: 11.25 }, hint: "Muson rüzgârlarıyla okyanusu geç ve Hindistan'ın baharat limanına ulaş!",
+      arrive: "Mayıs 1498: Kalikut! Avrupa'dan Hindistan'a deniz yoluyla ulaşan ilk denizciler oldunuz.",
+      wrong: [{ n: "Kanton (Çin)", lon: 113, lat: 23, why: "Çin çok uzakta. Hedef Hindistan!" },
+              { n: "Aden", lon: 45, lat: 12.8, why: "Aden, Kızıldeniz'in girişi. Hindistan daha doğuda." }],
+      ev: { tag: "Büyük değişim", q: "Bu deniz yolunun açılması Osmanlı ve Akdeniz ticaretini nasıl etkiledi?", o: ["Baharat ticareti Akdeniz'den ve Türk topraklarından uzaklaştı", "Osmanlı'nın donanması küçüldü", "Osmanlı'ya yeni topraklar katıldı", "Akdeniz'de baharat ucuzladı"], e: "Baharat artık Afrika'nın etrafından doğrudan Lizbon'a taşınabiliyordu. Türklerin elindeki Baharat Yolu ve Akdeniz yavaş yavaş önemini kaybetti.", n: "gama" } }
+  ],
+  outro: [
+    "Vasco da Gama gemilerini baharatla doldurup Lizbon'a döndü. Getirdiği yük, seferin masrafının kat kat fazlasına satıldı!",
+    "Portekiz kısa sürede Hint Okyanusu'nda kaleler kurmaya ve baharat ticaretini ele geçirmeye başladı."
+  ],
+  tl: ["1498", "Vasco da Gama Hindistan'a ulaştı"]
+ },
+ {
+  id: "macellan", c: "#c49bff", title: "Macellan ve Elcano", year: "1519–1522", sponsor: "İspanya Krallığı adına", who: "İspanya Kralı I. Carlos", av: "👑",
+  offsets: [0, -360],
+  intro: [
+    "Kaptan {ad}, Portekizli denizci Ferdinand Macellan bizim hizmetimize girdi.",
+    "Baharat Adaları'na batıdan, Amerika'nın etrafından dolaşarak gidebileceğini söylüyor.",
+    "Beş gemi ve yaklaşık 270 tayfa senin emrinde. Bu yolculuk tarihin en uzun yolculuğu olacak!"
+  ],
+  start: { n: "Sevilla", lon: -6, lat: 37.4 },
+  steps: [
+    { to: KANARYA, hint: "Önce Kanarya Adaları'na uğra.",
+      wrong: [{ n: "İngiltere", lon: -2, lat: 52, why: "Kuzeye değil, güneybatıya gitmelisin." },
+              { n: "İskenderiye", lon: 29.9, lat: 31.2, why: "Doğu yolu Türklerin elinde. Macellan batıdan gidecek!" }] },
+    { to: { n: "Rio de Janeiro", lon: -43.2, lat: -22.9 }, hint: "Atlas Okyanusu'nu geç ve Güney Amerika kıyısına ulaş.",
+      wrong: [{ n: "Karayipler", lon: -72, lat: 19, why: "Karayipler'den batıya deniz geçidi yok; Amerika kıtası yolu kapatıyor." },
+              { n: "Ümit Burnu", lon: 18.5, lat: -34.4, why: "Bu Portekiz'in doğu yolu! Macellan batıdan gitmek istiyor." }] },
+    { to: { n: "Macellan Boğazı", lon: -70.5, lat: -53 }, hint: "Kıtanın güney ucunda okyanuslar arasında bir geçit ara.",
+      wrong: [{ n: "Panama", lon: -79.5, lat: 9, why: "O dönem Panama'da kanal yoktu! Panama Kanalı 1914'te açıldı." },
+              { n: "Amazon ağzı", lon: -50, lat: 0, why: "Bu bir nehir ağzı, okyanuslar arası geçit değil." }],
+      ev: { tag: "Yeni okyanus", q: "Boğazdan çıkınca karşılaştıkları sakin okyanusa Macellan hangi adı verdi?", o: ["Pasifik (Büyük Okyanus)", "Atlas Okyanusu", "Hint Okyanusu", "Kuzey Buz Denizi"], e: "'Pasifik' sakin, barışçıl demektir. Fırtınalı boğazdan sonra okyanus çok sakin görünmüştü." } },
+    { to: { n: "Büyük Okyanus", lon: -118, lat: -12 }, hint: "Kuzeybatıya, uçsuz bucaksız okyanusa açıl.",
+      wrong: [{ n: "Atlas'a geri", lon: -40, lat: -40, why: "Geri dönmek yok! Batıya ilerle." },
+              { n: "Buzlu güney", lon: -80, lat: -62, why: "Buzlu sular gemileri batırır. Kuzeybatıya yönel." }],
+      ev: { tag: "Açlık", q: "Üç ay boyunca kara görülmedi; tayfa deri parçalarını yemek zorunda kaldı. Bu durum okyanus hakkında neyi gösterir?", o: ["Büyük Okyanus düşünülenden çok daha büyüktü", "Okyanusta hiç balık yoktu", "Gemiler çok hızlı gidiyordu", "Tayfa yemek almayı unutmuştu"], e: "Avrupalılar Asya ile Amerika arasındaki okyanusu çok küçük sanıyordu. Büyük Okyanus, Dünya'nın en büyük okyanusudur.", n: "iskorbut" } },
+    { to: { n: "Guam", lon: 144.8 - 360, lat: 13.4 }, hint: "Okyanusun batısında ilk adalara ulaş.",
+      wrong: [{ n: "Avustralya", lon: 135 - 360, lat: -25, why: "Avustralya'yı göremeden kuzeybatıya ilerlediler." },
+              { n: "Japonya", lon: 139 - 360, lat: 36, why: "Çok kuzeye saptın." }] },
+    { to: { n: "Filipinler", lon: 124 - 360, lat: 10.3 }, hint: "Batıdaki büyük adalar topluluğuna git.",
+      arrive: "Macellan Filipinler'de yerel bir savaşta (Mactan, 1521) hayatını kaybetti. Komutayı Juan Sebastián Elcano aldı.",
+      wrong: [{ n: "Yeni Gine", lon: 141 - 360, lat: -5, why: "Çok güneye indin." },
+              { n: "Tayvan", lon: 121 - 360, lat: 23.7, why: "Çok kuzeye çıktın." }],
+      ev: { tag: "Yeni komutan", q: "Macellan'ın ölümünden sonra dünya turunu tamamlayan denizci kimdir?", o: ["Juan Sebastián Elcano", "Kristof Kolomb", "Bartolomeu Dias", "Amerigo Vespucci"], e: "Elcano, Victoria gemisiyle yolculuğu tamamladı." } },
+    { to: { n: "Baharat Adaları", lon: 127.5 - 360, lat: 0.8 }, hint: "Güneydeki ünlü karanfil adalarına ulaş: Seferin asıl hedefi!",
+      wrong: [{ n: "Kanton (Çin)", lon: 113 - 360, lat: 23, why: "Hedef Çin değil, Baharat Adaları." },
+              { n: "Kalikut", lon: 75.8 - 360, lat: 11.25, why: "Hindistan sonraki iş! Önce Baharat Adaları." }] },
+    { to: { n: "Ümit Burnu", lon: 18.5 - 360, lat: -34.4 }, hint: "Eve dönmek için Hint Okyanusu'nu geç ve Afrika'nın ucunu dolaş.",
+      wrong: [{ n: "Kızıldeniz", lon: 38 - 360, lat: 20, why: "Kızıldeniz'den Akdeniz'e geçit yok (Süveyş Kanalı henüz açılmadı)!" },
+              { n: "Büyük Okyanus'a geri", lon: -175, lat: 5, why: "Geldiğin yoldan dönmek çok daha uzun!" }] },
+    { to: { n: "Sevilla", lon: -6 - 360, lat: 37.4 }, hint: "Afrika kıyısı boyunca kuzeye, eve dön!",
+      arrive: "6 Eylül 1522: Victoria gemisi yalnızca 18 tayfayla İspanya'ya döndü. Tarihteki ilk dünya turu tamamlandı!",
+      wrong: [{ n: "Brezilya", lon: -43 - 360, lat: -15, why: "Eve dönüyorsun; Atlas'ı yeniden geçmene gerek yok!" },
+              { n: "Gine Körfezi", lon: 2 - 360, lat: 4, why: "Kıyıya çok sokuldun; kuzeye devam et." }] }
+  ],
+  final: [
+    { tag: "Büyük sonuç", q: "İlk dünya turu hangi gerçeği kesin olarak kanıtladı?", o: ["Dünya'nın yuvarlak olduğunu", "Ay'ın Dünya'nın etrafında döndüğünü", "Amerika'nın Asya'ya bitişik olduğunu", "Afrika'nın bir ada olduğunu"], e: "Batıya giden gemiler doğudan geri geldi: Dünya'nın yuvarlak olduğu kesin olarak kanıtlandı.", n: "macellan" }
+  ],
+  outro: [
+    "Yola çıkan yaklaşık 270 kişiden yalnızca 18'i İspanya'ya dönebildi.",
+    "Ama artık okyanusların birbirine bağlı olduğu ve Dünya'nın gerçek büyüklüğü biliniyordu."
+  ],
+  tl: ["1519–1522", "İlk dünya turu (Macellan–Elcano)"]
+ }
+];
+
+const CH = [
+  { id: "ch1", ic: "⚓", t: "Lizbon Limanı", s: "Keşifler neden başladı?", go: () => ch1() },
+  { id: "ch2", ic: "⛵", t: "Büyük Seferler", s: "Dias, Kolomb, Vasco da Gama, Macellan", go: () => ch2() },
+  { id: "ch3", ic: "🌽", t: "Yeni Dünya", s: "Yerli halklar ve ürün değişimi", go: () => ch3() },
+  { id: "ch4", ic: "🌍", t: "Dünya Değişiyor", s: "Keşiflerin sonuçları", go: () => ch4() },
+  { id: "ch5", ic: "🧭", t: "Osmanlı Cevap Veriyor", s: "Piri Reis ve Divan kararları", go: () => ch5() },
+  { id: "ch6", ic: "🏅", t: "Usta Kaptan Sınavı", s: "Bildiklerini göster", go: () => ch6() }
+];
+const unlocked = i => i === 0 || !!S.done[CH[i - 1].id];
+
+/* ============================================================
+   EKRANLAR
+   ============================================================ */
+function showMenu() {
+  setChap('');
+  const has = Object.keys(S.done).length > 0;
+  stage().innerHTML = `<div class="wrap">
+    <div class="hero"><div class="compass">🧭</div><h1>Ufkun Ötesi</h1>
+      <div class="tag">Coğrafi Keşifler macerası · 7. Sınıf Sosyal Bilgiler</div></div>
+    <div class="card menu">
+      <label for="nm"><b>Kaptanın adı</b></label>
+      <input id="nm" maxlength="24" placeholder="Adını yaz..." value="${(S.name || '').replace(/"/g, '&quot;')}">
+      <button class="btn primary" id="bPlay">${has ? '⛵ Maceraya devam et' : '⛵ Maceraya başla'}</button>
+      <button class="btn gold" id="bTeam">🏆 Sınıf Yarışması (akıllı tahta)</button>
+      <button class="btn" id="bTeach">👩‍🏫 Öğretmen notu</button>
+      ${has ? '<button class="btn" id="bReset">↺ Yeni oyun (ilerlemeyi sil)</button>' : ''}
+    </div></div>`;
+  const nameIn = $('#nm');
+  const keep = () => { S.name = nameIn.value.trim().slice(0, 24); save(); };
+  $('#bPlay').onclick = () => { keep(); if (!S.name) { nameIn.focus(); toast('Önce kaptanın adını yaz!'); return; } has ? showHub() : ch1(); };
+  nameIn.onkeydown = e => { if (e.key === 'Enter') $('#bPlay').click(); };
+  $('#bTeam').onclick = () => { keep(); teamSetup(); };
+  $('#bTeach').onclick = teacher;
+  if (has) $('#bReset').onclick = () => { if (confirm('Tüm ilerleme, altın ve defter silinsin mi?')) { S = fresh(); save(); hud(); showMenu(); } };
+}
+
+function showHub() {
+  setChap('Bölümler');
+  stage().innerHTML = `<div class="wrap"><h2 class="light">Kaptan ${S.name || ''}, rotanı seç</h2>
+    <p class="light" style="opacity:.8">Bölümler sırayla açılır. Topladığın bilgiler Seyir Defteri'ne yazılır.</p>
+    <div class="chgrid">${CH.map((c, i) => {
+      const u = unlocked(i), d = S.done[c.id];
+      return `<button class="card chcard ${u ? '' : 'lock'}" data-i="${i}" ${u ? '' : 'aria-disabled="true"'}>
+        <span class="ic">${u ? c.ic : '🔒'}</span><span><small>Bölüm ${i + 1}</small><h3>${c.t}</h3><span class="muted">${c.s}</span>
+        <div class="st ${d ? 'ok-t' : 'lock-t'}">${d ? '✓ Tamamlandı' : u ? '▶ Başla' : 'Kilitli'}</div></span></button>`;
+    }).join('')}</div></div>`;
+  stage().querySelectorAll('.chcard').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (unlocked(i)) CH[i].go(); else toast('Önce önceki bölümü tamamla!'); });
+}
+
+function finishChapter(id, nextIdx, msg) {
+  const first = !S.done[id];
+  markDone(id); if (first) addGold(30);
+  const nx = CH[nextIdx];
+  return `<h2>🎉 Bölüm tamamlandı!</h2><p class="big">${msg}</p>${first ? '<p><b>+30 🪙</b> bölüm ödülü</p>' : ''}
+    <div class="btns">${nx ? `<button class="btn primary" id="bNext">${nx.ic} Sonraki bölüm: ${nx.t}</button>` : ''}<button class="btn" id="bHub">Bölümler</button></div>`;
+}
+function bindFinish(nextIdx) {
+  const n = $('#bNext'); if (n) n.onclick = () => CH[nextIdx].go();
+  $('#bHub').onclick = showHub;
+}
+
+/* ---------- Bölüm 1: Lizbon ---------- */
+function ch1() {
+  setChap('⚓ Bölüm 1 · Lizbon Limanı, 1485');
+  const box = fitBox([P(-14, 52), P(118, 2)], 1.75, .03);
+  const k = box.w / 900;
+  const silk = [[109, 34], [87.6, 43.8], [67, 39.6], [59.6, 36.3], [46.3, 38], [35, 39.5], [29, 40.2]];
+  const spice = [[75.8, 11.2], [57, 14], [45, 12.8], [38.5, 19], [34, 27], [32.5, 29.9], [29.9, 31.2], [22, 35], [17, 38.5], [12.3, 45.4]];
+  const med = [[12.3, 45.4], [15, 40], [9, 38], [0, 37.5], [-9.1, 38.7]];
+  const extra = `<path d="${polyPath(OTTOMAN_1485)}" fill="rgba(181,69,46,.45)" stroke="#7a2a1a" stroke-width="${k}"/>
+    <path d="${linePath(silk)}" class="route" style="stroke:#ffd45c;stroke-width:${3 * k};stroke-dasharray:${8 * k} ${5 * k}"/>
+    <path d="${linePath(spice)}" class="route" style="stroke:#ff9d5c;stroke-width:${3 * k};stroke-dasharray:${8 * k} ${5 * k}"/>
+    <path d="${linePath(med)}" class="route" style="stroke:#fff;stroke-width:${2 * k};stroke-dasharray:${3 * k} ${5 * k};opacity:.7"/>
+    ${dot(-9.1, 38.7, k, 5)}${label(-9.1, 38.7, 'Lizbon', k, { dy: -12 })}
+    ${dot(12.3, 45.4, k)}${label(12.3, 45.4, 'Venedik', k, { dy: -10 })}
+    ${dot(29, 41, k)}${label(29, 41, 'İstanbul', k, { dy: -10 })}
+    ${dot(29.9, 31.2, k)}${label(29.9, 31.2, 'İskenderiye', k, { dy: 18 })}
+    ${dot(75.8, 11.2, k)}${label(75.8, 11.2, 'Kalikut', k, { dy: 18 })}
+    ${dot(109, 34, k)}${label(109, 34, 'Çin', k, { dy: -10 })}
+    ${label(32, 38.2, 'OSMANLI', k, { fs: 12, fill: '#ffd0c4' })}
+    ${label(80, 47, 'İpek Yolu', k, { fs: 15, fill: '#ffd45c' })}
+    ${label(55, 8, 'Baharat Yolu', k, { fs: 15, fill: '#ff9d5c' })}`;
+  stage().innerHTML = `<div class="wrap"><div class="mapwrap">${mapSVG(box, [0], extra)}</div>
+    <div class="legend"><span><i style="background:#ffd45c"></i>İpek Yolu</span><span><i style="background:#ff9d5c"></i>Baharat Yolu</span><span><i style="background:rgba(181,69,46,.8)"></i>Osmanlı toprakları (1485)</span></div>
+    <div class="card" id="pn"></div></div>`;
+  const pn = $('#pn');
+  dialog(pn, 'Yaşlı Tüccar', '🧔', [
+    "Hoş geldin Kaptan {ad}! Yıl 1485, burası Portekiz'in başkenti Lizbon.",
+    { t: "Şu keseyi görüyor musun? İçinde karabiber var. Avrupa'da baharat neredeyse altın kadar değerli!", n: "baharat" },
+    "Baharat, ipek ve değerli taşlar Hindistan ve Çin'den gelir. Haritadaki yollara bak: İpek Yolu ve Baharat Yolu.",
+    { t: "Bu yolların Orta Doğu'daki kısmı Türk-İslam devletlerinin elinde: Anadolu ve Balkanlarda Osmanlılar, Mısır'da Memlükler. 1453'te İstanbul'u fetheden Osmanlı her geçen gün güçleniyor.", n: "yollar" },
+    "Akdeniz ticaretini de Venedikli ve Cenovalı tüccarlar tutuyor. Mallar bize gelene kadar fiyatı kat kat artıyor!",
+    { t: "Peki ya Doğu'ya giden yeni bir deniz yolu bulursak? İşte 'Coğrafi Keşifler' böyle başlıyor!", n: "tanim" }
+  ], () => {
+    addTL('1453', "İstanbul'un Fethi");
+    sortGame(pn, { title: "Neden yola çıkıyoruz?", intro: "Bu bir keşif nedeni mi?", items: REASONS, labels: ['✓ Gerçek neden', '✗ Neden değil'] }, () => {
+      addNote('nedenler');
+      equip(pn, () => {
+        pn.innerHTML = finishChapter('ch1', 1, "Keşiflerin nedenlerini öğrendin ve gemini donattın. Şimdi okyanusa açılma zamanı!");
+        bindFinish(1);
+      });
+    });
+  });
+}
+
+function sortGame(pn, { title, intro, items, labels }, done) {
+  let i = 0, score = 0; const list = shuffle(items);
+  const r = () => {
+    if (i >= list.length) {
+      pn.innerHTML = `<h3>${title}</h3><p class="big">${list.length} karttan <b>${score}</b> tanesini doğru yerleştirdin.</p><button class="btn primary">Devam ›</button>`;
+      pn.querySelector('.btn').onclick = done; return;
+    }
+    const it = list[i];
+    pn.innerHTML = `<h3>${title}</h3><p class="muted">${intro} (${i + 1}/${list.length})</p>
+      <div class="sortcard">${it.em ? `<span class="em">${it.em}</span>` : ''}${it.t}</div>
+      <div class="row2"><button class="btn primary" data-v="0">${labels[0]}</button><button class="btn primary" data-v="1">${labels[1]}</button></div><div class="fb"></div>`;
+    pn.querySelectorAll('.row2 .btn').forEach(b => b.onclick = () => {
+      const ok = +b.dataset.v === it.c;
+      pn.querySelectorAll('.row2 .btn').forEach(x => x.disabled = true);
+      if (ok) { score++; addGold(5); }
+      pn.querySelector('.fb').innerHTML = `<div class="fbox ${ok ? '' : 'bad'}"><b>${ok ? '✓ Doğru! +5 🪙' : '✗ Yanlış. Doğrusu: ' + labels[it.c]}</b> ${it.e}<br><button class="btn primary">Devam ›</button></div>`;
+      pn.querySelector('.fb .btn').onclick = () => { i++; r(); };
+    });
+  };
+  r();
+}
+
+function equip(pn, done) {
+  const items = shuffle(EQUIP); const sel = new Set(); let tries = 0;
+  const r = () => {
+    pn.innerHTML = `<h3>⚓ Gemiyi donat</h3><p>Yıl 1485. O dönemde <b>var olan</b> ve okyanus yolculuğunda işe yarayan <b>4 aracı</b> seç.</p>
+      <div class="eqgrid">${items.map((it, i) => `<button class="eq ${sel.has(i) ? 'sel' : ''}" data-i="${i}"><span class="em">${it.em}</span><b>${it.t}</b><span class="ex"></span></button>`).join('')}</div>
+      <div class="btns"><button class="btn primary" id="chk" ${sel.size === 4 ? '' : 'disabled'}>Kontrol et (${sel.size}/4)</button></div><div class="fb"></div>`;
+    pn.querySelectorAll('.eq').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i;
+      if (sel.has(i)) sel.delete(i); else if (sel.size < 4) sel.add(i); else return toast('En fazla 4 araç seçebilirsin.');
+      r();
+    });
+    $('#chk').onclick = () => {
+      tries++;
+      let wrong = 0;
+      pn.querySelectorAll('.eq').forEach(b => {
+        const i = +b.dataset.i, it = items[i];
+        if (sel.has(i)) { b.classList.remove('sel'); b.classList.add(it.ok ? 'ok' : 'no'); b.querySelector('.ex').textContent = it.e; if (!it.ok) wrong++; }
+        b.disabled = true;
+      });
+      $('#chk').disabled = true;
+      if (!wrong) {
+        addNote('araclar'); if (tries === 1) addGold(20);
+        items.forEach((it, i) => { if (!it.ok) { const b = pn.querySelector(`.eq[data-i="${i}"]`); b.classList.add('no'); b.querySelector('.ex').textContent = it.e; } });
+        pn.querySelector('.fb').innerHTML = `<div class="fbox"><b>✓ Gemin hazır!${tries === 1 ? ' +20 🪙' : ''}</b> Kırmızı araçlar keşiflerden sonra icat edildi. Pusula, usturlap, karavela ve portolan haritaları sayesinde denizciler okyanusa açılabildi.<br><button class="btn primary">Yelken aç ›</button></div>`;
+        pn.querySelector('.fb .btn').onclick = done;
+      } else {
+        pn.querySelector('.fb').innerHTML = `<div class="fbox bad"><b>✗ ${wrong} araç o dönemde yoktu!</b> Açıklamaları oku ve yeniden seç.<br><button class="btn primary">Yeniden seç</button></div>`;
+        pn.querySelector('.fb .btn').onclick = () => { items.forEach((it, i) => { if (!it.ok) sel.delete(i); }); r(); };
+      }
+    };
+  };
+  r();
+}
+
+/* ---------- Bölüm 2: Seferler ---------- */
+function ch2() {
+  setChap('⛵ Bölüm 2 · Büyük Seferler');
+  const box = { x: 0, y: P(0, 72)[1], w: W, h: P(0, 72)[1] - P(0, -60)[1] };
+  box.h = -box.h; const k = box.w / 900;
+  let routes = '';
+  VOY.forEach(v => {
+    if (!S.done[v.id]) return;
+    const pts = [v.start, ...v.steps.map(s => s.to)].map(p => [p.lon, p.lat]);
+    routes += `<path d="${wrappedRoute(pts)}" class="route" style="stroke:${v.c};stroke-width:${2.6 * k}"/>`;
+  });
+  const all = VOY.every(v => S.done[v.id]);
+  stage().innerHTML = `<div class="wrap"><div class="mapwrap">${mapSVG(box, [0], routes + dot(-9.1, 38.7, k, 4) + label(-9.1, 38.7, 'Lizbon', k, { dy: -9, fs: 11 }))}</div>
+    <div class="legend">${VOY.map(v => `<span><i style="background:${v.c}"></i>${v.title} ${S.done[v.id] ? '✓' : ''}</span>`).join('')}</div>
+    <div class="vlist">${VOY.map((v, i) => {
+      const u = i === 0 || S.done[VOY[i - 1].id];
+      return `<button class="card vcard ${u ? '' : 'lock'}" style="--c:${v.c}" data-i="${i}"><div class="yr">${v.year}</div><h3>${u ? '' : '🔒 '}${v.title}</h3><div class="muted">${v.sponsor}</div><div class="st ${S.done[v.id] ? 'ok-t' : 'lock-t'}" style="font-weight:800;font-size:14px;margin-top:6px">${S.done[v.id] ? '✓ Tamamlandı · tekrar oyna' : u ? '▶ Sefere çık' : 'Önceki seferi tamamla'}</div></button>`;
+    }).join('')}</div>
+    <div class="card" id="pn" style="margin-top:14px"></div></div>`;
+  const pn = $('#pn');
+  if (all) { pn.innerHTML = finishChapter('ch2', 2, "Dört büyük seferi de tamamladın! Peki kâşiflerin ulaştığı topraklarda yaşayan insanlar neler yaşadı?"); bindFinish(2); }
+  else pn.innerHTML = `<p class="big">🗺️ Seferleri sırayla tamamla. Her seferde haritada <b>doğru durağı</b> seçerek gemini ilerlet. Yanlış rotalar <b>erzağını</b> azaltır!</p>`;
+  stage().querySelectorAll('.vcard').forEach(b => b.onclick = () => {
+    const i = +b.dataset.i; if (i === 0 || S.done[VOY[i - 1].id]) playVoyage(VOY[i]); else toast('Önce önceki seferi tamamla!');
+  });
+}
+
+function playVoyage(v) {
+  setChap('⛵ ' + v.title + ' · ' + v.year);
+  let step = 0, erzak = 100, pos = v.start;
+  const allPts = [v.start]; v.steps.forEach(s => { allPts.push(s.to); s.wrong.forEach(w => allPts.push(w)); });
+  const box = fitBox(allPts.map(p => P(p.lon, p.lat)));
+  const k = box.w / 900;
+  stage().innerHTML = `<div class="wrap">
+    <div class="vtop"><div><h2 class="light" style="margin:0">${v.title} <small>${v.year}</small></h2><div class="sub light">${v.sponsor}</div></div>
+      <div class="erz">🍞 Erzak <span id="erzN">100</span>%<div class="meter"><i id="erz" style="width:100%"></i></div></div></div>
+    <div class="mapwrap">${mapSVG(box, v.offsets || [0], `<g id="rt"></g><g id="lbls"></g><g id="wps"></g><g id="ship"><text font-size="${30 * k}" text-anchor="middle" dominant-baseline="central">⛵</text></g>`)}</div>
+    <div class="card" id="pn"></div></div>`;
+  const ship = $('#ship'), pn = $('#pn');
+  const place = (x, y) => ship.setAttribute('transform', `translate(${f1(x)},${f1(y - 6 * k)})`);
+  place(...P(pos.lon, pos.lat));
+  const addLabel = p => $('#lbls').insertAdjacentHTML('beforeend', dot(p.lon, p.lat, k, 4) + label(p.lon, p.lat, p.n, k, { dy: 22 }));
+  addLabel(pos);
+  const setErz = () => { const e = Math.max(0, erzak); $('#erz').style.width = e + '%'; $('#erzN').textContent = e; $('#erz').style.background = e > 50 ? 'var(--green)' : e > 25 ? 'var(--gold)' : 'var(--red)'; };
+  const lose = n => { erzak -= n; setErz(); return erzak <= 0; };
+  const failed = () => {
+    $('#wps').innerHTML = '';
+    pn.innerHTML = `<h3>🍞 Erzak tükendi!</h3><p class="big">Tayfa aç ve yorgun; gemi limana geri dönmek zorunda kaldı. Gerçek kâşifler de bu yüzden çok zorlandı. Haydi, yeniden dene!</p><button class="btn primary">Seferi yeniden başlat</button>`;
+    pn.querySelector('.btn').onclick = () => playVoyage(v);
+  };
+  const nextStep = () => {
+    if (step >= v.steps.length) return finale();
+    const s = v.steps[step];
+    pn.innerHTML = `<span class="qtag">Rota ${step + 1} / ${v.steps.length}</span><p class="big">🧭 ${s.hint}</p><p class="muted">Haritada parlayan noktalardan sıradaki durağı seç.</p><div class="fb"></div>`;
+    const cands = shuffle([Object.assign({ ok: true }, s.to), ...s.wrong]);
+    const g = $('#wps'); g.innerHTML = '';
+    cands.forEach((c, i) => {
+      const [x, y] = P(c.lon, c.lat);
+      g.insertAdjacentHTML('beforeend', `<g class="wp" data-i="${i}" transform="translate(${f1(x)},${f1(y)})" tabindex="0" role="button" aria-label="${c.n}">
+        <circle r="${24 * k}" fill="transparent"/>
+        <circle r="${10 * k}" fill="none" stroke="#ffd45c" stroke-width="${2 * k}"><animate attributeName="r" values="${8 * k};${20 * k};${8 * k}" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="1.8s" repeatCount="indefinite"/></circle>
+        <circle class="dot" r="${7 * k}" stroke-width="${1.5 * k}"/>
+        <text y="${-14 * k}" font-size="${14 * k}" stroke-width="${3.2 * k}" text-anchor="middle">${c.n}</text></g>`);
+    });
+    g.querySelectorAll('.wp').forEach(el => {
+      const pick = () => {
+        const c = cands[+el.dataset.i];
+        if (c.ok) { g.innerHTML = ''; sail(c, () => { pos = c; addLabel(c); arrive(s); }); }
+        else {
+          el.classList.add('off');
+          const dead = lose(15);
+          pn.querySelector('.fb').innerHTML = `<div class="fbox bad">✗ <b>${c.n}:</b> ${c.why} <b>(−15 erzak)</b></div>`;
+          if (dead) setTimeout(failed, 1400);
+        }
+      };
+      el.onclick = pick; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+    });
+  };
+  const sail = (to, cb) => {
+    const [a, b] = P(pos.lon, pos.lat), [c, d] = P(to.lon, to.lat);
+    const dur = Math.min(2600, 700 + Math.hypot(c - a, d - b) / k * 3);
+    const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    ln.setAttribute('class', 'route'); ln.style.strokeWidth = 2.6 * k; ln.style.strokeDasharray = `${7 * k} ${5 * k}`; ln.style.stroke = v.c;
+    ['x1', 'x2'].forEach(n => ln.setAttribute(n, a)); ['y1', 'y2'].forEach(n => ln.setAttribute(n, b));
+    $('#rt').appendChild(ln);
+    pn.innerHTML = '<p class="big">⛵ Yelkenler fora! Gemi yolda...</p>';
+    const t0 = performance.now();
+    const fr = now => {
+      const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const x = a + (c - a) * e, y = b + (d - b) * e;
+      place(x, y); ln.setAttribute('x2', x); ln.setAttribute('y2', y);
+      if (t < 1) requestAnimationFrame(fr); else cb();
+    };
+    requestAnimationFrame(fr);
+  };
+  const arrive = s => {
+    const go = () => { step++; nextStep(); };
+    const ev = () => { if (s.ev) ask(pn, s.ev, ok => { if (!ok && lose(10)) return failed(); go(); }); else go(); };
+    if (s.arrive) {
+      pn.innerHTML = `<h3>📍 ${s.to.n}</h3><p class="big">${s.arrive}</p><button class="btn primary">Devam ›</button>`;
+      pn.querySelector('.btn').onclick = ev;
+    } else ev();
+  };
+  const finale = () => {
+    const qs = (v.final || []).slice();
+    const nq = () => qs.length ? ask(pn, qs.shift(), nq) : outro();
+    nq();
+  };
+  const outro = () => dialog(pn, v.who, v.av, v.outro, () => {
+    addTL(v.tl[0], v.tl[1]);
+    const first = !S.done[v.id];
+    markDone(v.id); if (first) addGold(50);
+    pn.innerHTML = `<h2>🏁 Sefer tamamlandı!</h2><p class="big">Zaman şeridine eklendi: <b>${v.tl[0]} · ${v.tl[1]}</b></p>
+      <p>Kalan erzak: %${Math.max(0, erzak)} ${first ? ' · <b>+50 🪙</b>' : ''}</p><div class="btns"><button class="btn primary">Seferler haritasına dön</button></div>`;
+    pn.querySelector('.btn').onclick = ch2;
+  });
+  setErz();
+  dialog(pn, v.who, v.av, v.intro, nextStep);
+}
+
+/* ---------- Bölüm 3: Yeni Dünya ---------- */
+const EXCHANGE = [
+  { em: "🥔", t: "Patates", c: 0, e: "Patates And Dağları'ndan (Güney Amerika) Avrupa'ya geldi ve kıtlıkları azalttı." },
+  { em: "🍅", t: "Domates", c: 0, e: "Domates Orta ve Güney Amerika kökenlidir." },
+  { em: "🌽", t: "Mısır", c: 0, e: "Mısır, Amerika yerlilerinin temel besinlerinden biriydi." },
+  { em: "🍫", t: "Kakao", c: 0, e: "Aztekler kakaodan içecek yapardı; çikolatanın kökeni budur." },
+  { em: "🦃", t: "Hindi", c: 0, e: "Hindi Amerika'dan Avrupa'ya götürüldü." },
+  { em: "🍂", t: "Tütün", c: 0, e: "Tütün Amerika'dan dünyaya yayıldı." },
+  { em: "🐎", t: "At", c: 1, e: "Amerika'da at yoktu; İspanyollar götürdü. Yerliler atı ilk kez gördüklerinde çok şaşırdılar." },
+  { em: "🐄", t: "Sığır", c: 1, e: "Sığır Avrupa'dan Amerika'ya götürüldü." },
+  { em: "🌾", t: "Buğday", c: 1, e: "Buğday Avrupa'dan Amerika'ya götürüldü." },
+  { em: "🦠", t: "Çiçek hastalığı", c: 1, e: "Yerlilerin bağışıklığı olmadığı için bu salgın milyonlarca kişinin ölümüne yol açtı." }
+];
+function ch3() {
+  setChap('🌽 Bölüm 3 · Yeni Dünya');
+  stage().innerHTML = `<div class="wrap"><div class="card" style="text-align:center;background:linear-gradient(135deg,#2e6b4f,#1d4a5e);color:var(--parch)">
+      <div style="font-size:56px">🏛️🌊🛶</div><h2>Tenochtitlan, 1519</h2><p>Aztek İmparatorluğu'nun göl üzerine kurulu başkenti</p></div>
+    <div class="card" id="pn"></div></div>`;
+  const pn = $('#pn');
+  dialog(pn, 'Itzel, Aztek bir genç', '🪶', [
+    "Merhaba yabancı! Benim adım Itzel. Şehrimiz Tenochtitlan göl üzerine kurulu; kanalları, pazarları ve tapınaklarıyla dünyanın en kalabalık şehirlerinden biri.",
+    "Bir gün denizden yüzen dağlar gibi gemiler geldi. İçinden demir zırhlı, atlı adamlar indi. Biz atı ilk kez görüyorduk!",
+    { t: "Komutanlarının adı Hernán Cortés'ti. Altın istiyorlardı. Savaşlar başladı ve 1521'de şehrimiz düştü.", n: "aztek" },
+    { t: "Bizi en çok bilmediğimiz bir hastalık vurdu: çiçek hastalığı. Halkımın büyük kısmı öldü.", n: "yerli" },
+    "Güneyde İnkalar da aynı kaderi yaşadı: Francisco Pizarro 1532'de İnka İmparatorluğu'nu yıktı. Dağlarımızdaki gümüş gemilerle Avrupa'ya taşındı.",
+    "Sizin 'keşif' dediğiniz şey, bizim için dünyamızın sonu oldu. Sence tarih kimin gözünden anlatılmalı?"
+  ], () => {
+    addTL('1521', "Aztek başkenti Tenochtitlan düştü"); addTL('1532', "Pizarro İnka İmparatorluğu'nu yıktı");
+    ask(pn, { tag: "Farklı bakış açıları", q: "Coğrafi Keşifleri doğru anlamak için hangisi en doğru yaklaşımdır?",
+      o: ["Olayları hem Avrupalıların hem yerli halkların gözünden incelemek", "Yalnızca kâşiflerin günlüklerini okumak", "Yerli halkların bir medeniyeti olmadığını kabul etmek", "Sadece getirilen altın miktarına bakmak"],
+      e: "Tarihçiler bir olayı farklı tarafların gözünden inceler. Avrupa için zenginlik getiren keşifler, yerli halklar için savaş, hastalık ve sömürü anlamına geliyordu." }, () => {
+      pn.innerHTML = `<h3>🚢 Büyük ürün değişimi</h3><p class="big">Keşiflerden sonra okyanusu aşan gemiler bitkileri, hayvanları ve hastalıkları da taşıdı. Her kartın hangi yöne gittiğini bul!</p><button class="btn primary">Başla ›</button>`;
+      pn.querySelector('.btn').onclick = () => sortGame(pn, { title: "Hangi yöne gitti?", intro: "Bu ürün nereden nereye taşındı?", items: EXCHANGE, labels: ['Amerika ➜ Avrupa', 'Avrupa ➜ Amerika'] }, () => {
+        addNote('degisim');
+        pn.innerHTML = finishChapter('ch3', 3, "Bugün yediğimiz patates, domates, mısır ve çikolata bu büyük değişimin sonucu! Şimdi keşiflerin dünyayı nasıl değiştirdiğine bakalım.");
+        bindFinish(3);
+      });
+    });
+  });
+}
+
+/* ---------- Bölüm 4: Dünya değişiyor ---------- */
+const PORTS = [
+  { n: "Venedik", lon: 12.3, lat: 45.4, a: 13, b: 5, l: { dx: 12, dy: -10, anchor: 'start' } }, { n: "Cenova", lon: 8.9, lat: 44.4, a: 11, b: 5, l: { dx: -8, dy: 22, anchor: 'end' } },
+  { n: "İskenderiye", lon: 29.9, lat: 31.2, a: 11, b: 5, l: { dy: 28 } }, { n: "İstanbul", lon: 29, lat: 41, a: 12, b: 7, l: { dy: -18 } },
+  { n: "Lizbon", lon: -9.1, lat: 38.7, a: 5, b: 14, l: { dx: -18, dy: 0, anchor: 'end' } }, { n: "Sevilla", lon: -6, lat: 37.4, a: 5, b: 13, l: { dy: 30 } },
+  { n: "Amsterdam", lon: 4.9, lat: 52.4, a: 4, b: 13, l: { dx: 16, dy: -6, anchor: 'start' } }, { n: "Londra", lon: -0.1, lat: 51.5, a: 4, b: 12, l: { dx: -16, dy: 0, anchor: 'end' } }
+];
+const PAIRS = [
+  ["Ümit Burnu yolunun açılması", "Baharat Yolu ve Akdeniz limanları önemini kaybetti"],
+  ["Amerika'dan bol miktarda altın ve gümüş getirilmesi", "Avrupa'da fiyatlar yükseldi, tüccarlar (burjuva) zenginleşti"],
+  ["Yeni toprakların ele geçirilmesi", "Sömürgecilik ve köle ticareti başladı"],
+  ["Zenginleşen burjuvanın sanatçıları ve bilim insanlarını desteklemesi", "Rönesans ve Reform'a zemin hazırlandı"],
+  ["Macellan–Elcano'nun dünya turu", "Dünya'nın yuvarlak olduğu kanıtlandı"]
+];
+const ORDER = [
+  { y: 1453, t: "İstanbul'un Fethi" }, { y: 1488, t: "Dias Ümit Burnu'na ulaştı" }, { y: 1492, t: "Kolomb Amerika'ya ulaştı" },
+  { y: 1494, t: "Tordesillas Antlaşması" }, { y: 1498, t: "Vasco da Gama Hindistan'a ulaştı" }, { y: 1522, t: "İlk dünya turu tamamlandı" },
+  { y: 1532, t: "İnka İmparatorluğu yıkıldı" }
+];
+function ch4() {
+  setChap('🌍 Bölüm 4 · Dünya Değişiyor');
+  const box = fitBox([P(-28, 58), P(80, -38)], 1.5, .01); const k = box.w / 900;
+  const oldR = [[75.8, 11.2], [57, 14], [45, 12.8], [38.5, 19], [34, 27], [32.5, 29.9], [29.9, 31.2], [22, 35], [17, 38.5], [12.3, 45.4]];
+  const newR = [[75.8, 11.2], [60, -5], [45, -25], [20, -38], [5, -25], [-5, -5], [-15, 10], [-20, 28], [-9.1, 38.7]];
+  const ports = PORTS.map((p, i) => { const [x, y] = P(p.lon, p.lat); return `<circle id="pt${i}" cx="${f1(x)}" cy="${f1(y)}" r="${f1(p.a * k)}" style="r:${p.a * k}px;transition:r 1.2s ease" fill="rgba(255,212,92,.85)" stroke="#2b1d05" stroke-width="${k}"/>`; }).join('')
+    + PORTS.map(p => label(p.lon, p.lat, p.n, k, Object.assign({ fs: 13 }, p.l))).join('');
+  const extra = `<path id="oldR" d="${linePath(oldR)}" class="route" style="stroke:#ff9d5c;stroke-width:${3 * k};stroke-dasharray:${8 * k} ${5 * k};transition:opacity 1.2s"/>
+    <path id="newR" d="${linePath(newR)}" class="route" style="stroke:#7bd389;stroke-width:${3 * k};stroke-dasharray:${8 * k} ${5 * k};opacity:0;transition:opacity 1.2s"/>${ports}
+    <text id="yr" class="lbl" x="${f1(box.x + 20 * k)}" y="${f1(box.y + 50 * k)}" font-size="${42 * k}" stroke-width="${4 * k}">1450</text>`;
+  stage().innerHTML = `<div class="wrap"><div class="mapwrap">${mapSVG(box, [0], extra)}</div>
+    <div class="legend"><span><i style="background:#ff9d5c"></i>Eski Baharat Yolu</span><span><i style="background:#7bd389"></i>Yeni okyanus yolu</span><span>🟡 Daire büyüklüğü = limanın ticari önemi</span></div>
+    <div class="card" id="pn"></div></div>`;
+  const pn = $('#pn');
+  pn.innerHTML = `<h3>⏳ Zamanı ileri sar</h3><p class="big">Yıl 1450. Doğu'nun malları Akdeniz limanlarından Avrupa'ya dağılıyor. Haritadaki limanların büyüklüğüne dikkat et ve 150 yıl ileri git!</p><button class="btn gold" id="ff">⏩ 1600 yılına git</button>`;
+  $('#ff').onclick = () => {
+    PORTS.forEach((p, i) => { const c = $('#pt' + i); c.setAttribute('r', f1(p.b * k)); c.style.r = (p.b * k) + 'px'; });
+    $('#oldR').style.opacity = .25; $('#newR').style.opacity = 1; $('#yr').textContent = '1600';
+    addNote('akdeniz');
+    pn.innerHTML = `<h3>🌊 Ticaret okyanusa kaydı!</h3><p class="big">Lizbon, Sevilla, Amsterdam ve Londra büyüdü; Venedik, Cenova ve İskenderiye küçüldü. İstanbul da eski ticaret gelirlerinin bir kısmını kaybetti.</p><button class="btn primary">Neden–sonuç eşleştirmesine geç ›</button>`;
+    pn.querySelector('.btn').onclick = () => matchGame(pn, () => orderGame(pn, () => {
+      pn.innerHTML = finishChapter('ch4', 4, "Keşiflerin dünyayı nasıl değiştirdiğini öğrendin. Peki o sırada dünyanın en güçlü devletlerinden Osmanlı ne yapıyordu?");
+      bindFinish(4);
+    }));
+  };
+}
+function matchGame(pn, done) {
+  const right = shuffle(PAIRS.map((p, i) => ({ t: p[1], i })));
+  let selL = null, matched = 0, miss = 0;
+  pn.innerHTML = `<h3>🔗 Neden – Sonuç</h3><p>Soldan bir <b>neden</b>, sağdan onun <b>sonucunu</b> seç.</p>
+    <div class="match"><div class="col">${PAIRS.map((p, i) => `<button class="mi L" data-i="${i}">${p[0]}</button>`).join('')}</div>
+    <div class="col">${right.map(r => `<button class="mi R" data-i="${r.i}">➜ ${r.t}</button>`).join('')}</div></div><div class="fb"></div>`;
+  pn.querySelectorAll('.mi.L').forEach(b => b.onclick = () => { if (b.classList.contains('done')) return; pn.querySelectorAll('.mi.L').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); selL = b; });
+  pn.querySelectorAll('.mi.R').forEach(b => b.onclick = () => {
+    if (b.classList.contains('done')) return;
+    if (!selL) return toast('Önce soldan bir neden seç.');
+    if (selL.dataset.i === b.dataset.i) {
+      selL.classList.remove('sel'); selL.classList.add('done'); b.classList.add('done'); selL = null; matched++;
+      if (matched === PAIRS.length) {
+        addNote(['sonuclar', 'ronesans']); addGold(Math.max(10, 30 - miss * 5));
+        pn.querySelector('.fb').innerHTML = `<div class="fbox"><b>✓ Hepsi eşleşti! +${Math.max(10, 30 - miss * 5)} 🪙</b> Keşifler Avrupa'yı zenginleştirdi, sömürgeciliği başlattı ve Rönesans-Reform hareketlerine zemin hazırladı.<br><button class="btn primary">Zaman şeridine geç ›</button></div>`;
+        pn.querySelector('.fb .btn').onclick = done;
+      }
+    } else { miss++; b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); }
+  });
+}
+function orderGame(pn, done) {
+  const sorted = ORDER.slice().sort((a, b) => a.y - b.y); let n = 0, miss = 0;
+  const pool = shuffle(ORDER);
+  pn.innerHTML = `<h3>⏳ Zaman şeridi</h3><p>Olayları <b>en eskiden en yeniye</b> doğru sırayla seç. Yıllar, doğru yere koyunca görünecek.</p>
+    <div class="tline" id="tl"></div><div class="pool">${pool.map(o => `<button class="mi" data-y="${o.y}">${o.t}</button>`).join('')}</div><div class="fb"></div>`;
+  pn.querySelectorAll('.pool .mi').forEach(b => b.onclick = () => {
+    if (+b.dataset.y === sorted[n].y) {
+      $('#tl').insertAdjacentHTML('beforeend', `<div class="tl"><b>${b.dataset.y}</b>${b.textContent}</div>`);
+      b.remove(); n++;
+      $('#tl').scrollLeft = 9999;
+      if (n === sorted.length) {
+        addGold(Math.max(10, 30 - miss * 4)); addTL('1494', 'Tordesillas Antlaşması');
+        pn.querySelector('.fb').innerHTML = `<div class="fbox"><b>✓ Zaman şeridi tamam! +${Math.max(10, 30 - miss * 4)} 🪙</b> İstanbul'un Fethi'nden sadece 35 yıl sonra Ümit Burnu'na ulaşıldı. Olayların birbirine ne kadar yakın olduğuna dikkat et!<br><button class="btn primary">Devam ›</button></div>`;
+        pn.querySelector('.fb .btn').onclick = done;
+      }
+    } else { miss++; b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400); toast('Daha eski bir olay var!'); }
+  });
+}
+
+/* ---------- Bölüm 5: Osmanlı ---------- */
+const PIRI = [
+  { tag: "Harita parçası 1", q: "Osmanlı Devleti Coğrafi Keşiflere neden katılmadı?", o: ["Ticaret yolları zaten kendi elindeydi; yeni yola ihtiyacı yoktu", "Hiç gemisi yoktu", "Denizcilikten anlamıyordu", "Avrupa ile hiç ilişkisi yoktu"], e: "Osmanlı güçlü bir donanmaya sahipti ama İpek ve Baharat yolları zaten onun denetimindeydi. Ayrıca okyanusa açılan bir kıyısı yoktu.", n: "osmanli_neden" },
+  { tag: "Harita parçası 2", q: "Piri Reis'in, Akdeniz'in kıyılarını, limanlarını ve adalarını anlattığı denizcilik kitabının adı nedir?", o: ["Kitâb-ı Bahriye", "Seyahatname", "Mir'âtü'l-Memâlik", "Divânu Lügâti't-Türk"], e: "Kitâb-ı Bahriye 'Denizcilik Kitabı' demektir. Piri Reis bu eseri 1526'da Kanuni Sultan Süleyman'a sundu.", n: "pirireis" },
+  { tag: "Harita parçası 3", q: "Piri Reis'in 1513'te çizdiği dünya haritası neden çok önemlidir?", o: ["Amerika'yı gösteren en eski haritalardandır ve Kolomb'un kayıp haritasından yararlanılmıştır", "İlk Osmanlı haritasıdır", "Yalnızca İstanbul'u gösterir", "Ay'ın yüzeyini gösterir"], e: "Harita, Kolomb'un yolculuğundan sadece 21 yıl sonra çizildi. Piri Reis Kolomb'un bugün kayıp olan bir haritasını da kullandığını haritanın üzerine not etmiştir." },
+  { tag: "Harita parçası 4", q: "Kaybolan Piri Reis haritası 1929'da nerede bulundu?", o: ["Topkapı Sarayı'nda", "Ayasofya'da", "Dolmabahçe Sarayı'nda", "Venedik'te"], e: "Harita Topkapı Sarayı'nda bulundu ve bugün orada korunuyor. Ceylan derisi üzerine çizilmiştir." }
+];
+const DIVAN = [
+  { tag: "Divan kararı 1", q: "Portekiz gemileri Hint Okyanusu'nda Müslüman tüccarların gemilerine saldırıyor ve baharat ticaretini ele geçirmek istiyor. Ne yapalım?",
+    o: ["Hint Okyanusu'na donanma gönderelim", "Hiçbir şey yapmayalım; nasılsa uzaktalar", "Baharatı bundan sonra Portekiz'den satın alalım", "Akdeniz'deki bütün limanlarımızı kapatalım"],
+    e: "Osmanlı Hint Deniz Seferlerini düzenledi. 1538'de Hadım Süleyman Paşa Hindistan'daki Diu'ya sefere çıktı; Piri Reis ve Seydi Ali Reis de bu bölgede donanmalara komuta etti. Portekizliler bölgeden çıkarılamadı ama Kızıldeniz ve Basra Körfezi korundu.", n: ["hint", "seydi"] },
+  { tag: "Divan kararı 2", q: "Donanmamız Akdeniz'de, Portekiz ise Hint Okyanusu'nda. Gemilerimizin oraya hızla ulaşması için ne yapılabilir?",
+    o: ["Akdeniz'i Kızıldeniz'e bir kanalla bağlayalım", "Gemileri Afrika'nın etrafından dolaştıralım", "Donanmayı Venedik'ten kiralayalım", "Hint Okyanusu'ndan vazgeçelim"],
+    e: "Sadrazam Sokullu Mehmet Paşa Süveyş Kanalı'nı ve Don-Volga kanalını planladı; ancak bu projeler gerçekleştirilemedi. Süveyş Kanalı ancak 1869'da açıldı.", n: "kanal" },
+  { tag: "Divan kararı 3", q: "Hazinedar: 'Paşam! Gümrük gelirlerimiz azaldı, fiyatlar ise sürekli artıyor.' Bu sorunun asıl nedeni nedir?",
+    o: ["Ticaret yollarının değişmesi ve Amerika gümüşünün Avrupa'ya bolca akması", "Osmanlı'nın yeni topraklar fethetmesi", "Halkın daha az alışveriş yapması", "Yağmurların az yağması"],
+    e: "Baharat Yolu önemini kaybedince gümrük gelirleri azaldı. Amerika'dan gelen bol gümüş Osmanlı'ya da ulaştı; fiyatlar arttı ve akçe değer kaybetti. 16. yüzyılın sonlarında Osmanlı ekonomik sıkıntılar yaşamaya başladı.", n: "osmanli_ekonomi" }
+];
+function ch5() {
+  setChap('🧭 Bölüm 5 · Osmanlı Cevap Veriyor');
+  const box = fitBox([P(-92, 50), P(22, -48)], 1.35, .02); const k = box.w / 900;
+  const q = [[box.x, box.y], [box.x + box.w / 2, box.y], [box.x, box.y + box.h / 2], [box.x + box.w / 2, box.y + box.h / 2]];
+  const fog = q.map(([x, y], i) => `<rect class="fog" id="fog${i}" x="${x - 1}" y="${y - 1}" width="${box.w / 2 + 2}" height="${box.h / 2 + 2}"/>`).join('');
+  const roseC = P(-28, 5);
+  let rose = '';
+  for (let a = 0; a < 16; a++) { const r = 400 * k, ang = a * Math.PI / 8; rose += `<line x1="${roseC[0]}" y1="${roseC[1]}" x2="${f1(roseC[0] + Math.cos(ang) * r)}" y2="${f1(roseC[1] + Math.sin(ang) * r)}" stroke="#8b5a2b" stroke-width="${0.6 * k}" opacity=".5"/>`; }
+  let land = '';
+  for (const p of LAND) land += `<path d="${polyPath(p)}" fill="#d9b878" stroke="#6b4a22" stroke-width="${1.2 * k}"/>`;
+  const svg = `<svg viewBox="${f1(box.x)} ${f1(box.y)} ${f1(box.w)} ${f1(box.h)}" style="max-width:calc(52vh * ${(box.w / box.h).toFixed(3)});margin:0 auto" xmlns="http://www.w3.org/2000/svg">
+    <rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" fill="#f0dfb4"/>${rose}${land}
+    <text x="${f1(P(-55, 30)[0])}" y="${f1(P(-55, 30)[1])}" font-size="${22 * k}" fill="#6b4a22" font-family="Alegreya,serif" font-style="italic">Okyanus-ı Garbî</text>
+    <text x="${f1(P(-68, -10)[0])}" y="${f1(P(-68, -10)[1])}" font-size="${18 * k}" fill="#6b4a22" font-family="Alegreya,serif" font-style="italic">Antilia vilayeti</text>
+    <text x="${f1(P(0, 10)[0])}" y="${f1(P(0, 10)[1])}" font-size="${18 * k}" fill="#6b4a22" font-family="Alegreya,serif" font-style="italic">Afrika</text>
+    ${fog}</svg>`;
+  stage().innerHTML = `<div class="wrap"><div class="mapwrap piri" style="background:#f0dfb4">${svg}</div><div class="card" id="pn"></div></div>`;
+  const pn = $('#pn');
+  dialog(pn, 'Piri Reis · Gelibolu, 1513', '🧭', [
+    "Selam Kaptan {ad}! Ben Piri Reis. Amcam Kemal Reis ile Akdeniz'de yıllarca denize açıldım.",
+    "Avrupalıların yeni yollar ve yeni topraklar bulduğunu duyuyoruz. Ben de elimdeki bütün haritaları birleştirip yeni bir dünya haritası çiziyorum.",
+    "Elimde Kolomb'un bir haritası bile var! Haritamı tamamlamama yardım eder misin? Her soru haritanın bir parçasını açacak."
+  ], () => {
+    let i = 0;
+    const nq = () => {
+      if (i >= PIRI.length) {
+        addTL('1513', "Piri Reis dünya haritasını çizdi");
+        pn.innerHTML = `<h3>🗺️ Harita tamamlandı!</h3><p class="big">Piri Reis haritası Atlas Okyanusu'nu, Afrika ve Avrupa kıyılarını ve Güney Amerika'yı gösterir. Bugün Topkapı Sarayı'nda korunuyor ve dünyanın en ünlü haritalarından biri.</p><button class="btn primary">Divan-ı Hümayun'a git ›</button>`;
+        pn.querySelector('.btn').onclick = divan; return;
+      }
+      ask(pn, PIRI[i], () => { $('#fog' + i).classList.add('gone'); i++; setTimeout(nq, 300); });
+    };
+    nq();
+  });
+  const divan = () => {
+    $('.mapwrap').outerHTML = `<div class="card" style="text-align:center;background:linear-gradient(135deg,#7a2a1a,#3b2a17);color:var(--parch)"><div style="font-size:56px">🏛️</div><h2>Divan-ı Hümayun, 16. yüzyıl</h2><p>Devlet işlerinin görüşüldüğü meclis. Kararları sen vereceksin!</p></div>`;
+    dialog(pn, 'Sadrazam', '👳', [
+      "Hoş geldin Kaptan {ad}. Devletimiz üç kıtaya yayılmış bir cihan devleti; ama dünya hızla değişiyor.",
+      "Portekizliler Hint Okyanusu'na girdi, İspanyollar Amerika'dan gümüş taşıyor. Bu yeni duruma karşı doğru kararları vermeliyiz."
+    ], () => {
+      let i = 0;
+      const nd = () => {
+        if (i >= DIVAN.length) {
+          addTL('1538', "Hint Deniz Seferi (Diu)");
+          pn.innerHTML = finishChapter('ch5', 5, "Osmanlı, keşiflerin yarattığı yeni duruma Hint Deniz Seferleri, kanal projeleri ve Piri Reis, Seydi Ali Reis gibi denizcilerle karşılık verdi. Şimdi Usta Kaptan sınavı seni bekliyor!");
+          bindFinish(5); return;
+        }
+        ask(pn, DIVAN[i++], nd);
+      };
+      nd();
+    });
+  };
+}
+
+/* ---------- Bölüm 6: Sınav ---------- */
+const QUIZ = [
+  { q: "Coğrafi Keşifler hangi yüzyıllarda yaşanmıştır?", o: ["15. ve 16. yüzyıllar", "11. ve 12. yüzyıllar", "13. ve 14. yüzyıllar", "18. ve 19. yüzyıllar"], e: "Keşifler 15. yüzyılın sonlarında başlayıp 16. yüzyılda yoğunlaştı." },
+  { q: "Bir öğrenci defterine şunları yazmıştır: • Pusula ve usturlap kullanıldı. • Karavela ve kalyon gemileri yapıldı. • Coğrafya bilgisi arttı. Bu notlar hangi başlık altına yazılmalıdır?", o: ["Keşifleri mümkün kılan gelişmeler", "Keşiflerin sonuçları", "Osmanlı'nın keşiflere tepkisi", "Rönesans'ın sonuçları"], e: "Bunlar keşifleri mümkün kılan teknik ve bilimsel gelişmelerdir." },
+  { q: "Ümit Burnu'nun dolaşılarak Hindistan'a ulaşılması Osmanlı Devleti'ni en çok hangi alanda etkilemiştir?", o: ["Ekonomi", "Eğitim", "Hukuk", "Sanat"], e: "Baharat Yolu önemini kaybetti ve Osmanlı'nın ticaret gelirleri azaldı." },
+  { q: "Aşağıdakilerden hangisi Coğrafi Keşiflerin nedenlerinden biri DEĞİLDİR?", o: ["Osmanlı'nın İpek Yolu'nu Avrupalılara bırakması", "Yeni ticaret yolu arayışı", "Altın ve baharat elde etme isteği", "Hristiyanlığı yayma düşüncesi"], e: "Osmanlı ticaret yollarını elinde tutuyordu; Avrupalılar bu yüzden yeni yol aradı." },
+  { q: "Brezilya'da bugün Portekizce konuşulmasının kökeni aşağıdakilerden hangisine dayanır?", o: ["Tordesillas Antlaşması", "Macellan'ın dünya turu", "Rönesans", "İstanbul'un Fethi"], e: "1494 Tordesillas Antlaşması ile çizilen hattın doğusunda kalan Brezilya Portekiz'e düştü." },
+  { q: "Kolomb'un ulaştığı adalara 'Batı Hint Adaları' denmesinin nedeni nedir?", o: ["Kolomb Hindistan'a ulaştığını sandı", "Adalarda Hintliler yaşıyordu", "Adalar Hindistan'a çok yakındı", "Hindistan bu adaları satın aldı"], e: "Kolomb öldüğünde bile Asya'ya ulaştığına inanıyordu." },
+  { q: "Coğrafi Keşiflerden sonra aşağıdaki şehirlerden hangisi ticari önemini KAYBETMİŞTİR?", o: ["Venedik", "Lizbon", "Amsterdam", "Londra"], e: "Ticaret Atlas Okyanusu'na kayınca Venedik gibi Akdeniz limanları önemini yitirdi." },
+  { q: "Piri Reis ile ilgili aşağıdakilerden hangisi YANLIŞTIR?", o: ["Amerika'ya giden ilk Osmanlı denizcisidir", "Kitâb-ı Bahriye'yi yazmıştır", "1513'te bir dünya haritası çizmiştir", "Haritası Topkapı Sarayı'nda bulunmuştur"], e: "Piri Reis Amerika'ya gitmedi; eldeki haritaları ve bilgileri birleştirerek haritasını çizdi." },
+  { q: "Aşağıdakilerden hangisi Amerika'dan Avrupa'ya getirilen ürünlerdendir?", o: ["Patates", "Buğday", "At", "Sığır"], e: "Buğday, at ve sığır Avrupa'dan Amerika'ya götürüldü." },
+  { q: "Macellan ve Elcano'nun yolculuğunun en önemli sonucu hangisidir?", o: ["Dünya'nın yuvarlak olduğunun kanıtlanması", "Amerika'nın keşfedilmesi", "Ümit Burnu'nun bulunması", "Hindistan'a ilk kez ulaşılması"], e: "İlk dünya turu Dünya'nın yuvarlak olduğunu kesin olarak gösterdi." },
+  { q: "Osmanlı Devleti'nin Hint Deniz Seferlerini düzenlemesinin temel amacı nedir?", o: ["Portekiz'in Hint Okyanusu'ndaki etkisini kırıp baharat ticaretini korumak", "Amerika'ya ulaşmak", "Avustralya'yı keşfetmek", "Atlas Okyanusu'nda üs kurmak"], e: "Osmanlı, Portekiz'in Kızıldeniz ve Basra Körfezi'ne ilerlemesini engellemek istedi." },
+  { q: "Amerika'dan Avrupa'ya bol miktarda gümüş gelmesi Osmanlı Devleti'ni nasıl etkilemiştir?", o: ["Fiyatlar arttı ve akçe değer kaybetti", "Osmanlı hızla zenginleşti", "Bütün vergiler kaldırıldı", "Osmanlı da Amerika'ya sefer düzenledi"], e: "Avrupa'dan gelen bol gümüş Osmanlı'da enflasyona ve ekonomik sıkıntılara yol açtı." },
+  { q: "Coğrafi Keşiflerin Amerika'daki yerli halklar açısından sonucu hangisidir?", o: ["Savaşlar ve salgın hastalıklarla nüfusun büyük ölçüde azalması", "Yerli halkların Avrupa'ya göç etmesi", "Aztek ve İnkaların daha da güçlenmesi", "Yerlilerin İspanya'yı fethetmesi"], e: "Cortés ve Pizarro yerli devletlerini yıktı; çiçek gibi hastalıklar milyonlarca kişinin ölümüne yol açtı." },
+  { q: "I. Kolomb'un Amerika'ya ulaşması  II. Dias'ın Ümit Burnu'na ulaşması  III. İlk dünya turunun tamamlanması — Bu olayların kronolojik sıralaması hangisidir?", o: ["II – I – III", "I – II – III", "III – I – II", "I – III – II"], e: "1488 Ümit Burnu, 1492 Amerika, 1522 ilk dünya turu." }
+];
+function ch6() {
+  setChap('🏅 Bölüm 6 · Usta Kaptan Sınavı');
+  stage().innerHTML = `<div class="wrap"><div class="card" id="pn"></div></div>`;
+  const pn = $('#pn');
+  pn.innerHTML = `<h2>🏅 Usta Kaptan Sınavı</h2><p class="big">${QUIZ.length} soruluk bir sınav seni bekliyor. Soruların bazıları LGS tarzında. Her doğru cevap +10 🪙 kazandırır.</p><p class="muted">İpucu: Sınavdan önce 📜 Seyir Defteri'ne göz atabilirsin.</p><div class="btns"><button class="btn gold">Sınava başla</button></div>`;
+  pn.querySelector('.btn').onclick = () => {
+    const qs = shuffle(QUIZ); let i = 0, ok = 0;
+    const nq = () => {
+      if (i >= qs.length) return result();
+      ask(pn, qs[i], r => { if (r) ok++; i++; nq(); }, { tag: `Soru ${i + 1} / ${qs.length}` });
+    };
+    const result = () => {
+      const st = ok >= qs.length - 2 ? 3 : ok >= Math.ceil(qs.length * .6) ? 2 : 1;
+      const first = !S.done.ch6; markDone('ch6'); if (first) addGold(30);
+      const d = new Date().toLocaleDateString('tr-TR');
+      pn.innerHTML = `<div id="cert"><div style="font-size:44px">🧭</div><h1>Usta Kaptan Belgesi</h1><p>Coğrafi Keşifler macerasını başarıyla tamamlayan</p>
+        <div class="nm">${(S.name || 'Kaptan').replace(/</g, '&lt;')}</div>
+        <div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+        <p class="big">Sınav: <b>${ok} / ${qs.length}</b> doğru · Toplam altın: <b>${S.gold} 🪙</b> · Seyir defteri: <b>${S.notes.length}/${Object.keys(NOTES).length}</b> bilgi</p>
+        <p class="muted">${d} · Ufkun Ötesi – 7. Sınıf Sosyal Bilgiler</p></div>
+        <div class="btns noprint"><button class="btn primary" id="pr">🖨️ Belgeyi yazdır</button><button class="btn" id="again">↺ Sınavı tekrar çöz</button><button class="btn" id="hub">Bölümler</button></div>`;
+      $('#pr').onclick = () => window.print(); $('#again').onclick = ch6; $('#hub').onclick = showHub;
+    };
+    nq();
+  };
+}
+
+/* ---------- Sınıf yarışması ---------- */
+function teamSetup() {
+  setChap('🏆 Sınıf Yarışması');
+  let teams = 2, count = 15;
+  const total = allQuestions().length;
+  const r = () => {
+    stage().innerHTML = `<div class="wrap"><div class="card menu" style="max-width:640px">
+      <h2>🏆 Sınıf Yarışması</h2><p>Takımlar sırayla soru cevaplar. Doğru cevap <b>+10 puan</b>. Akıllı tahtada tam ekran (F11) oynatabilirsiniz.</p>
+      <p><b>Takım sayısı</b></p><div class="btns" style="margin-top:0">${[2, 3, 4].map(n => `<button class="btn ${n === teams ? 'primary' : ''}" data-t="${n}" style="width:auto;margin:0">${n} takım</button>`).join('')}</div>
+      <p style="margin-top:14px"><b>Soru sayısı</b></p><div class="btns" style="margin-top:0">${[10, 15, 20, 30].map(n => `<button class="btn ${n === count ? 'primary' : ''}" data-c="${n}" style="width:auto;margin:0">${n} soru</button>`).join('')}</div>
+      <p class="muted">Soru bankasında ${total} soru var.</p>
+      <button class="btn gold" id="go">Yarışmayı başlat</button><button class="btn" id="back">← Ana menü</button></div></div>`;
+    stage().querySelectorAll('[data-t]').forEach(b => b.onclick = () => { teams = +b.dataset.t; r(); });
+    stage().querySelectorAll('[data-c]').forEach(b => b.onclick = () => { count = +b.dataset.c; r(); });
+    $('#go').onclick = () => teamPlay(teams, count);
+    $('#back').onclick = showMenu;
+  };
+  r();
+}
+function allQuestions() {
+  const ev = []; VOY.forEach(v => { v.steps.forEach(s => s.ev && ev.push(s.ev)); (v.final || []).forEach(q => ev.push(q)); });
+  return [...QUIZ, ...ev, ...PIRI, ...DIVAN];
+}
+function teamPlay(n, count) {
+  const qs = shuffle(allQuestions()).slice(0, count);
+  const sc = Array(n).fill(0); let i = 0;
+  const icons = ['⛵', '🧭', '⚓', '🗺️'];
+  const r = () => {
+    const t = i % n;
+    if (i >= qs.length) return end();
+    stage().innerHTML = `<div class="wrap teammode"><div class="score">${sc.map((s, j) => `<div class="tm ${j === t ? 'on' : ''}">${icons[j]} Takım ${j + 1}<b>${s}</b></div>`).join('')}</div>
+      <div class="card" id="pn"></div></div>`;
+    ask($('#pn'), Object.assign({}, qs[i], { tag: `Soru ${i + 1}/${qs.length} · Sıra: Takım ${t + 1}` }), () => { i++; r(); },
+      { silent: true, onAnswer: ok => { if (ok) { sc[t] += 10; stage().querySelectorAll('.tm b')[t].textContent = sc[t]; } } });
+  };
+  const end = () => {
+    const mx = Math.max(...sc), win = sc.map((s, j) => s === mx ? j + 1 : 0).filter(Boolean);
+    stage().innerHTML = `<div class="wrap teammode"><div class="card" style="text-align:center"><div style="font-size:70px">🏆</div>
+      <h1>${win.length > 1 ? 'Berabere! Takım ' + win.join(' ve ') : 'Kazanan: Takım ' + win[0]}</h1>
+      <div class="score" style="margin-top:16px">${sc.map((s, j) => `<div class="tm ${win.includes(j + 1) ? 'on' : ''}" style="color:var(--ink);background:var(--parch2)">${icons[j]} Takım ${j + 1}<b>${s}</b></div>`).join('')}</div>
+      <div class="btns" style="justify-content:center"><button class="btn primary" id="again">↺ Yeni yarışma</button><button class="btn" id="menu">Ana menü</button></div></div></div>`;
+    $('#again').onclick = teamSetup; $('#menu').onclick = showMenu;
+  };
+  r();
+}
+
+/* ---------- Defter ve öğretmen notu ---------- */
+function notebook() {
+  const tl = S.tl.slice().sort((a, b) => parseInt(a.y) - parseInt(b.y));
+  openModal(`<h2>📜 Seyir Defteri</h2><p class="muted">Kaptan ${S.name || ''} · ${S.notes.length} / ${Object.keys(NOTES).length} bilgi toplandı</p>
+    <h3>⏳ Zaman şeridi</h3><div class="tline">${tl.length ? tl.map(x => `<div class="tl"><b>${x.y}</b>${x.t}</div>`).join('') : '<p class="muted">Henüz olay yok. Seferlere çık!</p>'}</div>
+    <h3 style="margin-top:14px">📚 Bilgiler</h3><div class="notes">${Object.entries(NOTES).map(([id, [t, x]]) => S.notes.includes(id)
+      ? `<div class="note"><b>${t}</b><p>${x}</p></div>` : `<div class="note lock"><b>🔒 Henüz keşfedilmedi</b></div>`).join('')}</div>`);
+}
+function teacher() {
+  openModal(`<h2>👩‍🏫 Öğretmen Notu</h2>
+    <p><b>Program bağlantısı:</b> Türkiye Yüzyılı Maarif Modeli, 7. sınıf Sosyal Bilgiler, 3. öğrenme alanı <i>Ortak Mirasımız</i> –
+    <b>SB.7.3.2</b> "Değişen dünya dengeleri karşısında Osmanlı Devleti'nin uyguladığı yenilikleri neden ve sonuçlarıyla yorumlayabilme".
+    Oyun ayrıca <b>mekânsal düşünme</b> (harita üzerinde rota), <b>kronolojik düşünme</b> (zaman şeridi), <b>neden-sonuç</b> ve <b>farklı bakış açıları</b> becerilerini destekler.</p>
+    <h3>Bölümler ve yaklaşık süreler</h3>
+    <ol><li><b>Lizbon Limanı</b> (~8 dk): baharatın değeri, ticaret yolları, keşiflerin nedenleri, denizcilik araçları</li>
+    <li><b>Büyük Seferler</b> (~25 dk): Dias, Kolomb, Tordesillas, Vespucci, Vasco da Gama, Macellan–Elcano</li>
+    <li><b>Yeni Dünya</b> (~7 dk): Aztek/İnka, yerli halklar, ürün değişimi</li>
+    <li><b>Dünya Değişiyor</b> (~10 dk): Akdeniz'in önem kaybı, sonuçlar, Rönesans-Reform'a etkisi, zaman şeridi</li>
+    <li><b>Osmanlı Cevap Veriyor</b> (~10 dk): Osmanlı neden katılmadı, Piri Reis, Seydi Ali Reis, Hint Deniz Seferleri, kanal projeleri, ekonomik etkiler</li>
+    <li><b>Usta Kaptan Sınavı</b> (~10 dk): ${QUIZ.length} soru, yazdırılabilir başarı belgesi</li></ol>
+    <p>Toplam yaklaşık <b>2 ders saati</b>. Bölümler ayrı derslere bölünebilir.</p>
+    <h3>Kullanım</h3>
+    <ul><li><b>Bireysel:</b> Bilgisayar, tablet veya telefonda. İlerleme o tarayıcıda otomatik kaydedilir.</li>
+    <li><b>Akıllı tahta:</b> Sınıfça oynanabilir; haritadaki durak seçimini öğrencilere oylatabilirsiniz.</li>
+    <li><b>Sınıf Yarışması:</b> 2–4 takım, ${allQuestions().length} soruluk bankadan rastgele sorular.</li>
+    <li>Kurulum gerekmez; dosya internet olmadan da çalışır (yazı tipi için internet varsa daha güzel görünür).</li></ul>
+    <p class="muted">Haritalar şematiktir; kıyı çizgileri basitleştirilmiştir.</p>`);
+}
+
+/* ---------- Başlat ---------- */
+$('#brand').onclick = showMenu;
+$('#menuP').onclick = () => { if (!S.name) return showMenu(); showHub(); };
+$('#noteP').onclick = notebook;
+$('#goldP').onclick = () => toast('🪙 Doğru cevaplar ve tamamlanan seferler altın kazandırır!');
+load(); hud(); showMenu();
+</script>
+</body>
+</html>
